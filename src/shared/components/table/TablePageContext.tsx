@@ -5,7 +5,7 @@ import { IAlertMessage } from '../../types/TableTypes';
 import LoadMorePagination from './pagination/LoadMorePagination';
 import TablePagination from './pagination/TablePagination';
 
-export type PaginationVariant = 'pages' | 'load-more';
+export type PaginationVariant = 'pages' | 'load-more' | 'none';
 
 type SetTablePageError = (error: IAlertMessage | undefined) => void;
 

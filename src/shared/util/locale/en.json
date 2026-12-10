@@ -150,6 +150,16 @@
             "help": {
                 "header": "List of integrations. Here you can see all the integrations and associated configurations, create new configurations for an integration or activate a configuration"
             },
+            "filter": {
+                "trigger": "Filter table",
+                "sourceApplication": "Select source application",
+                "all": "All",
+                "active": "Active",
+                "deactivated": "Deactivated",
+                "reset": "Reset",
+                "apply": "Search",
+                "loadMore": "Load more"
+            },
             "button": {
                 "newIntegration": "New integration",
                 "newConfiguration": "New configuration"

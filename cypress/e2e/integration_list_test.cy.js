@@ -71,6 +71,100 @@ describe('Testing integration list', () => {
             .should('have.text', 'Arkivsak');
     });
 
+    it('filters, appends the next page and resets the list when the query changes', () => {
+        const active = Array.from({ length: 51 }, (_, index) => ({
+            id: index + 100,
+            sourceApplicationId: index < 25 ? 3 : 2,
+            sourceApplicationIntegrationId: String(index),
+            destination: 'fylkesrad',
+            state: 'ACTIVE',
+        }));
+        const all = [...active, { ...active[0], id: 200, state: 'DEACTIVATED' }];
+
+        cy.intercept({ method: 'GET', pathname: '**/integrasjoner' }, (req) => {
+            const params = new URL(req.url).searchParams;
+            const page = Number(params.get('side'));
+            const size = Number(params.get('antall'));
+            const state = params.get('state');
+            const apps = params.getAll('sourceApplicationIds');
+            const matches = all.filter(
+                (integration) =>
+                    (!state || state === integration.state) &&
+                    (!apps.length || apps.includes(String(integration.sourceApplicationId)))
+            );
+            req.reply({
+                content: matches.slice(page * size, (page + 1) * size),
+                totalElements: matches.length,
+                totalPages: Math.ceil(matches.length / size),
+            });
+        }).as('integrationPage');
+
+        prep();
+        cy.wait('@integrationPage').then(({ request }) => {
+            expect(request.query).to.deep.equal({ side: '0', antall: '50' });
+        });
+
+        cy.get('[data-testid="filters-form-button"]').click();
+        cy.get('[role="combobox"]').click();
+        cy.contains('[role="option"]', 'Digisak').click();
+        cy.get('[role="combobox"]').type('eGrunnerverv');
+        cy.contains('[role="option"]', 'eGrunnerverv').click();
+        cy.get('[data-testid="status-filter"]').click();
+        cy.get('[data-testid="filters-form"] select').select('ACTIVE');
+        cy.get('[data-testid="filters-submit"]').click();
+
+        cy.wait('@integrationPage').then(({ request }) => {
+            const params = new URL(request.url).searchParams;
+            expect(params.getAll('sourceApplicationIds')).to.have.members(['2', '3']);
+            expect(params.get('state')).to.equal('ACTIVE');
+            expect(params.get('side')).to.equal('0');
+        });
+
+        const rows = '#integration-table tbody .navds-table__toggle-expand-button';
+        cy.get(rows).should('have.length', 50);
+        cy.contains('button', /^Last inn mer$/).click();
+        cy.wait('@integrationPage').then(({ request }) => {
+            const params = new URL(request.url).searchParams;
+            expect(params.getAll('sourceApplicationIds')).to.have.members(['2', '3']);
+            expect(params.get('state')).to.equal('ACTIVE');
+            expect(params.get('side')).to.equal('1');
+        });
+        cy.get(rows).should('have.length', 51);
+        cy.get(rows).first().closest('tr').find('td').eq(1).should('have.text', '100');
+        cy.get(rows).last().closest('tr').find('td').eq(1).should('have.text', '150');
+        cy.contains('button', /^Last inn mer$/).should('not.exist');
+
+        cy.contains('#integration-table th button', /^Id$/).click();
+        cy.wait('@integrationPage').its('request.query').should('include', {
+            side: '0',
+            sorteringFelt: 'id',
+            sorteringRetning: 'ASC',
+        });
+        cy.get(rows).should('have.length', 50);
+
+        cy.get('[data-testid="filters-form-button"]').click();
+        cy.get('[data-testid="source-application-filter"]').click();
+        cy.contains('[data-testid="filters-form"] button', /^Digisak$/).click();
+        cy.get('[data-testid="filters-submit"]').click();
+        cy.wait('@integrationPage').its('request.query').should('include', {
+            side: '0',
+            sourceApplicationIds: '2',
+            state: 'ACTIVE',
+        });
+        cy.get(rows).should('have.length', 26);
+
+        cy.get('[data-testid="filters-form-button"]').click();
+        cy.contains('button', /^Tilbakestill$/).click();
+        cy.wait('@integrationPage').then(({ request }) => {
+            expect(request.query).to.deep.equal({
+                side: '0',
+                antall: '50',
+                sorteringFelt: 'id',
+                sorteringRetning: 'ASC',
+            });
+        });
+    });
+
     it('should open panel', () => {
         prep();
         cy.get(

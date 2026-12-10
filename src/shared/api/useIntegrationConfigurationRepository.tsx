@@ -132,8 +132,10 @@ export default function useIntegrationConfigurationRepository() {
     const getIntegrations = (
         page: number,
         size: number | null,
-        sortProperty: string,
-        sortDirection: string
+        sortProperty?: string,
+        sortDirection?: string,
+        filters?: { sourceApplicationIds: string[]; state: string },
+        signal?: AbortSignal
     ) => {
         return get<Page<IIntegration>>(API_URL, '/api/intern/integrasjoner', {
             params: {
@@ -141,7 +143,10 @@ export default function useIntegrationConfigurationRepository() {
                 antall: size,
                 sorteringFelt: sortProperty,
                 sorteringRetning: sortDirection,
+                sourceApplicationIds: filters?.sourceApplicationIds,
+                state: filters?.state || undefined,
             },
+            signal,
         });
     };
 

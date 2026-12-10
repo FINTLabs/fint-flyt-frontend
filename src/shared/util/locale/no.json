@@ -152,6 +152,16 @@
             "help": {
                 "header": "Oversikt over integrasjoner. Her kan du se alle integrasjonene og tilhørende konfigurasjoner, lage nye konfigurasjoner for en integrasjon eller aktivere en konfigurasjon"
             },
+            "filter": {
+                "trigger": "Filtrer tabellen",
+                "sourceApplication": "Velg kildeapplikasjon",
+                "all": "Alle",
+                "active": "Aktiv",
+                "deactivated": "Deaktivert",
+                "reset": "Tilbakestill",
+                "apply": "Søk",
+                "loadMore": "Last inn mer"
+            },
             "button": {
                 "newIntegration": "Ny integrasjon",
                 "newConfiguration": "Ny konfigurasjon"

@@ -57,9 +57,7 @@ export const mockGenericIntegrationRepository = () => {
             pathname: '**/integrasjoner',
             query: {
                 side: '0',
-                antall: '10',
-                sorteringFelt: 'state',
-                sorteringRetning: 'ASC',
+                antall: '50',
             },
         },
         { fixture: 'integrationsInList.json' }
