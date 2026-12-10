@@ -319,6 +319,11 @@
                         "hours": "Siste {{hours}} timer ",
                         "minutes": "Siste {{minutes}} min.",
                         "both": "Siste {{hours}}t {{minutes}}m"
+                    },
+                    "timeTimestamp": {
+                        "from": "Frå {{from}}",
+                        "to": "Til {{to}}",
+                        "range": "Frå {{from}} til {{to}}"
                     }
                 },
                 "sort": "Sortering",
