@@ -5,6 +5,15 @@ export const ABOUT_VERSIONS_EN =
 
 export const VERSION_DATA_EN: VersionEntry[] = [
     {
+        heading: 'December 2026',
+        updates: [
+            {
+                title: 'Updated integration overview.',
+                text: 'You can now filter by one or more source applications and by status. You can remove individual filters or clear them all above the table. Active integrations appear first. Within each status, integrations are sorted alphabetically by source application and integration name. The overview shows 25 integrations by default. Select “Load more” to see more results.',
+            },
+        ],
+    },
+    {
         heading: 'November 2026',
         updates: [
             {

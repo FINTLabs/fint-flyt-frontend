@@ -150,6 +150,32 @@
             "help": {
                 "header": "List of integrations. Here you can see all the integrations and associated configurations, create new configurations for an integration or activate a configuration"
             },
+            "filter": {
+                "trigger": "Filter table",
+                "sourceApplication": "Select source application",
+                "all": "All",
+                "active": "Active",
+                "deactivated": "Deactivated",
+                "reset": "Reset",
+                "removeAll": "Remove all",
+                "apply": "Search",
+                "loadMore": "Load more"
+            },
+            "sort": {
+                "label": "Sort order",
+                "summary": "Sort order · {{criteria}}",
+                "priorityDescription": "Sort priority {{priority}}, {{direction}}",
+                "column": "Column {{priority}}",
+                "direction": "Direction {{priority}}",
+                "ascending": "Ascending",
+                "descending": "Descending",
+                "moveUp": "Move up",
+                "moveUpCriterion": "Move sort criterion {{priority}} up",
+                "remove": "Remove",
+                "removeCriterion": "Remove sort criterion {{priority}}",
+                "add": "Add sort criterion",
+                "reset": "Use default sort order"
+            },
             "button": {
                 "newIntegration": "New integration",
                 "newConfiguration": "New configuration"
@@ -164,6 +190,7 @@
                 "drafts": "Drafts",
                 "configurationID": "Configuration id",
                 "noElements": "No elements",
+                "noIntegrations": "No integrations to display",
                 "show": "Show",
                 "edit": "Edit",
                 "deleteDraft": "Delete draft",

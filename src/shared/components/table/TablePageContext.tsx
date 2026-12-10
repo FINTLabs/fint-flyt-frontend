@@ -2,7 +2,10 @@ import { Alert, VStack } from '@navikt/ds-react';
 import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
 
 import { IAlertMessage } from '../../types/TableTypes';
-import LoadMorePagination from './pagination/LoadMorePagination';
+import LoadMorePagination, {
+    LoadMoreControls,
+    LoadMoreControlsProps,
+} from './pagination/LoadMorePagination';
 import TablePagination from './pagination/TablePagination';
 
 export type PaginationVariant = 'pages' | 'load-more';
@@ -18,6 +21,7 @@ export type TablePaginationMeta = {
     hidePagination?: boolean;
     /** Callback function to fetch more items using the 'load more' pagination variant. */
     onFetchMore?: (size: number) => void;
+    loadMoreControls?: LoadMoreControlsProps;
 };
 
 type TablePaginationState = {
@@ -93,12 +97,17 @@ export function TablePageProvider({
                         setRowsPerPage={setRowsPerPage}
                     />
                 )}
-                {paginationVariant === 'load-more' && paginationMeta.onFetchMore && (
-                    <LoadMorePagination
-                        hide={paginationMeta.hidePagination}
-                        onFetchMore={paginationMeta.onFetchMore}
-                    />
-                )}
+                {paginationVariant === 'load-more' &&
+                    (paginationMeta.loadMoreControls ? (
+                        <LoadMoreControls {...paginationMeta.loadMoreControls} />
+                    ) : (
+                        paginationMeta.onFetchMore && (
+                            <LoadMorePagination
+                                hide={paginationMeta.hidePagination}
+                                onFetchMore={paginationMeta.onFetchMore}
+                            />
+                        )
+                    ))}
             </VStack>
         </TablePageContext.Provider>
     );

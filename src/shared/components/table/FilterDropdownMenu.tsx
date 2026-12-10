@@ -10,23 +10,27 @@ export type FilterDropdownSection = {
 };
 
 type Props = {
+    className?: string;
     sections: FilterDropdownSection[];
     defaultActiveId: string;
     numberOfActiveFilters: number;
     triggerLabel: string;
     clearLabel: string;
     searchLabel: string;
+    onOpen?: () => void;
     onClear: () => void;
     onSave: () => void;
 };
 
 export function FilterDropdownMenu({
+    className,
     sections,
     defaultActiveId,
     numberOfActiveFilters,
     triggerLabel,
     clearLabel,
     searchLabel,
+    onOpen,
     onClear,
     onSave,
 }: Props) {
@@ -40,7 +44,13 @@ export function FilterDropdownMenu({
     const activeSection = sections.find((section) => section.id === activeItem);
 
     return (
-        <ActionMenu open={isOpen} onOpenChange={setIsOpen}>
+        <ActionMenu
+            open={isOpen}
+            onOpenChange={(open) => {
+                if (open) onOpen?.();
+                setIsOpen(open);
+            }}
+        >
             <ActionMenu.Trigger data-testid="filters-form-button">
                 <Button
                     data-color="neutral"
@@ -56,7 +66,10 @@ export function FilterDropdownMenu({
                     </HStack>
                 </Button>
             </ActionMenu.Trigger>
-            <ActionMenu.Content className="filter-toolbar-menu-content" data-testid="filters-form">
+            <ActionMenu.Content
+                className={['filter-toolbar-menu-content', className].filter(Boolean).join(' ')}
+                data-testid="filters-form"
+            >
                 <form
                     onSubmit={(event) => {
                         event.preventDefault();

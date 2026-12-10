@@ -15,9 +15,10 @@ describe('Testing version page', () => {
         prep()
         cy.get('#version-content').should("be.visible")
     })
-    it('should show header and 1 section', () => {
+    it('should show the December changelog entry first', () => {
         prep()
-        cy.get('#version-information').should("be.visible")
+        cy.get('#version-information h2').first().should('have.text', 'Desember 2026');
+        cy.get('#version-information li').first().should('contain.text', '25 integrasjoner');
 
     })
 

@@ -1,6 +1,5 @@
-import { SortState, Table } from '@navikt/ds-react';
-import * as React from 'react';
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { Table } from '@navikt/ds-react';
+import { useCallback, useContext, useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import useInstanceFlowTrackingRepository from '../../../shared/api/useInstanceFlowTrackingRepository';
@@ -12,158 +11,243 @@ import {
 } from '../../../shared/components/table/TablePageContext';
 import { AuthorizationContext } from '../../../shared/context/AuthorizationContext';
 import { SourceApplicationContext } from '../../../shared/context/SourceApplicationContext';
-import { Page } from '../../../shared/types/TableTypes';
-import {
-    getDestinationDisplayName,
-    getStateDisplayName,
-    handleSortByColumn,
-    integrationComparator,
-    toApiSortDirection,
-} from '../../../shared/util/tableUtil';
+import { sourceApplicationsToSelectable } from '../../../shared/util/formUtil';
+import { getDestinationDisplayName, getStateDisplayName } from '../../../shared/util/tableUtil';
 import { ISourceApplication } from '../../configuration/types/SourceApplication';
 import { IIntegrationDetailedStatistics } from '../../instances/types/Event';
 import { IIntegration } from '../../newIntegration/types/Integration';
+import {
+    DEFAULT_INTEGRATION_SORT,
+    INTEGRATION_SORT_COLUMNS,
+    IntegrationSort,
+    IntegrationSortColumn,
+    isIntegrationSortColumn,
+} from '../integrationSort';
 import IntegrationPanel from './IntegrationPanel';
+import {
+    EMPTY_INTEGRATION_FILTERS,
+    IntegrationFilters,
+    IntegrationToolbar,
+} from './IntegrationToolbar';
 
-type IntegrationProps = {
-    id: string;
+const PAGE_SIZES = [10, 25, 50, 100].map((size) => ({ value: size, label: String(size) }));
+
+type IntegrationQuery = {
+    page: number;
+    size: number;
+    filters: IntegrationFilters;
+    sort?: IntegrationSort[];
 };
 
-const IntegrationTable: React.FunctionComponent<IntegrationProps> = ({ id }: IntegrationProps) => {
-    const IntegrationConfigurationRepository = useIntegrationConfigurationRepository();
-    const InstanceFlowTrackingRepository = useInstanceFlowTrackingRepository();
+const EMPTY_LIST = { content: [] as IIntegration[], nextPage: 0, totalPages: 0 };
 
+function IntegrationTable({ id }: { id: string }) {
+    const { getIntegrations } = useIntegrationConfigurationRepository();
+    const { getStatisticsForIntegrations } = useInstanceFlowTrackingRepository();
     const { latestMetadata } = useContext(SourceApplicationContext);
-    const { getAllSourceApplications } = useContext(AuthorizationContext);
+    const { getAllSourceApplications, getActiveUserSourceApps } = useContext(AuthorizationContext);
 
     const { t } = useTranslation('translations', { keyPrefix: 'pages.integrations' });
     const onError = useTablePageError();
-    const { page, rowsPerPage, setPaginationMeta } = useTablePagination();
+    const { setPaginationMeta } = useTablePagination();
 
-    const [integrations, setIntegrations] = useState<Page<IIntegration> | undefined>();
-    const [sourceApplications, setSourceApplications] = useState<ISourceApplication[]>();
-    const [sort, setSort] = useState<SortState | undefined>({
-        orderBy: 'state',
-        direction: 'ascending',
+    const [query, setQuery] = useState<IntegrationQuery>({
+        page: 0,
+        size: 25,
+        filters: EMPTY_INTEGRATION_FILTERS,
     });
-
-    const [detailedStats, setDetailedStats] = useState<
-        IIntegrationDetailedStatistics[] | undefined
-    >(undefined);
-
-    const [isLoading, setIsLoading] = useState<boolean>(true);
-    const [isFetching, setIsFetching] = useState<boolean>(false);
+    const [integrations, setIntegrations] = useState(EMPTY_LIST);
+    const [sourceApplications, setSourceApplications] = useState<ISourceApplication[]>([]);
+    const [authorizedSourceApplicationIds, setAuthorizedSourceApplicationIds] = useState<string[]>(
+        []
+    );
+    const [detailedStats, setDetailedStats] = useState<IIntegrationDetailedStatistics[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
     const [fetchedContentIds, setFetchedContentIds] = useState<string[]>([]);
 
-    useEffect(() => {
-        if (latestMetadata && integrations) {
-            setIsLoading(false);
-        }
-    }, [latestMetadata, integrations]);
+    const integrationNames = useMemo(
+        () =>
+            new Map(
+                latestMetadata?.map((metadata) => [
+                    `${metadata.sourceApplicationId}:${metadata.sourceApplicationIntegrationId}`,
+                    metadata.integrationDisplayName,
+                ])
+            ),
+        [latestMetadata]
+    );
 
     useEffect(() => {
-        if (latestMetadata && !isFetching) {
-            setIntegrations(undefined);
-            setDetailedStats(undefined);
-            getAllIntegrations(rowsPerPage, page, sort);
-        }
-    }, [page, sort?.orderBy, sort?.direction, rowsPerPage, latestMetadata?.length]);
+        let active = true;
+        void Promise.all([getAllSourceApplications(false), getActiveUserSourceApps()]).then(
+            ([applications, authorizedIds]) => {
+                if (active) {
+                    setSourceApplications(applications);
+                    setAuthorizedSourceApplicationIds(authorizedIds);
+                }
+            }
+        );
+        return () => {
+            active = false;
+        };
+    }, [getAllSourceApplications, getActiveUserSourceApps]);
 
-    useEffect(() => {
-        setPaginationMeta({
-            totalPages: integrations?.totalPages,
-            totalElements: integrations?.totalElements,
-            hidePagination: isLoading,
-        });
-    }, [integrations?.totalPages, integrations?.totalElements, isLoading, setPaginationMeta]);
+    const loadIntegrations = useEffectEvent(
+        async (request: IntegrationQuery, signal: AbortSignal) => {
+            onError(undefined);
 
-    const getDetailedStatistics = useCallback(async (ids: string[]) => {
-        const statsResponse =
-            await InstanceFlowTrackingRepository.getStatisticsForIntegrations(ids);
-        const statsData = statsResponse.data;
-        setDetailedStats(statsData.content);
-    }, []);
-
-    const getAllIntegrations = async (
-        currentRowCount: number,
-        currentPage: number,
-        currentSort?: SortState
-    ) => {
-        onError(undefined);
-        if (latestMetadata) {
             try {
-                setIsFetching(true);
-                setIsLoading(true);
-                Promise.all([
-                    IntegrationConfigurationRepository.getIntegrations(
-                        currentPage - 1,
-                        currentRowCount,
-                        currentSort ? currentSort.orderBy : 'state',
-                        toApiSortDirection(currentSort?.direction) ?? 'ASC'
-                    ),
-                    getAllSourceApplications(false),
-                ]).then(([integrationResponse, sourceApps]) => {
-                    setSourceApplications(sourceApps);
-                    const integrationData = integrationResponse.data || [];
-
-                    const ids = integrationData.content.map((i: IIntegration) => i.id!);
-                    getDetailedStatistics(ids);
-
-                    integrationData.content.map((integration: IIntegration) => {
-                        const integrationMetaData = latestMetadata?.find(
-                            (metaData) =>
-                                metaData.sourceApplicationIntegrationId ===
-                                integration.sourceApplicationIntegrationId
-                        );
-                        integration.displayName = integrationMetaData?.integrationDisplayName;
-                    });
-
-                    const sortedData: IIntegration[] = integrationData.content
-                        .slice()
-                        .sort((a: IIntegration, b: IIntegration) => {
-                            if (currentSort) {
-                                return currentSort.direction === 'ascending'
-                                    ? integrationComparator(b, a, currentSort.orderBy)
-                                    : integrationComparator(a, b, currentSort.orderBy);
-                            }
-                            return 1;
-                        });
-
-                    setIntegrations({ ...integrationData, content: sortedData });
+                const { data } = await getIntegrations(request.page, request.size, {
+                    sort: request.sort,
+                    filters: request.filters,
+                    signal,
                 });
-            } catch (e) {
-                onError({ message: t('errorMessage') });
-                console.error('Error: ', e);
-                setIntegrations(undefined);
+                if (signal.aborted) return;
+
+                setIntegrations((previous) => {
+                    const previousIds = new Set(
+                        previous.content.map((integration) => integration.id)
+                    );
+                    const content =
+                        request.page === 0
+                            ? data.content
+                            : [
+                                  ...previous.content,
+                                  ...data.content.filter(
+                                      (integration) => !previousIds.has(integration.id)
+                                  ),
+                              ];
+                    return {
+                        content,
+                        nextPage: request.page + 1,
+                        totalPages: data.totalPages ?? 0,
+                    };
+                });
+
+                const ids = data.content.flatMap(({ id }) => (id === undefined ? [] : [id]));
+                if (ids.length) {
+                    const stats = await getStatisticsForIntegrations(ids).catch((error) => {
+                        console.error(error);
+                    });
+                    if (stats && !signal.aborted) {
+                        setDetailedStats((previous) => [...previous, ...stats.data.content]);
+                    }
+                }
+            } catch (error) {
+                if (!signal.aborted) {
+                    onError({ message: t('errorMessage') });
+                    console.error(error);
+                }
             } finally {
-                setIsFetching(false);
+                if (!signal.aborted) setIsLoading(false);
             }
         }
-    };
+    );
 
-    return (
-        <Table
-            sort={sort}
-            onSortChange={(sortKey) => handleSortByColumn(sortKey, sort, setSort)}
-            id={id}
-        >
+    useEffect(() => {
+        const controller = new AbortController();
+        void loadIntegrations(query, controller.signal);
+        return () => controller.abort();
+    }, [query]);
+
+    const resetQuery = useCallback((changes: Partial<Omit<IntegrationQuery, 'page'>>) => {
+        setIntegrations(EMPTY_LIST);
+        setDetailedStats([]);
+        setFetchedContentIds([]);
+        setIsLoading(true);
+        setQuery((previous) => ({ ...previous, ...changes, page: 0 }));
+    }, []);
+
+    const { nextPage, totalPages } = integrations;
+    useEffect(() => {
+        setPaginationMeta({
+            loadMoreControls: {
+                size: query.size,
+                options: PAGE_SIZES,
+                sizeLabel: t('numberPerPage'),
+                loadMoreLabel: t('filter.loadMore'),
+                onSizeChange: (size) => resetQuery({ size }),
+                isLoading,
+                onLoadMore:
+                    nextPage < totalPages
+                        ? () => {
+                              setIsLoading(true);
+                              setQuery((previous) => ({ ...previous, page: nextPage }));
+                          }
+                        : undefined,
+            },
+        });
+    }, [isLoading, nextPage, query.size, resetQuery, setPaginationMeta, t, totalPages]);
+
+    const sourceApplicationOptions = sourceApplicationsToSelectable(
+        sourceApplications.filter((application) =>
+            authorizedSourceApplicationIds.includes(String(application.id))
+        )
+    );
+
+    const appliedSort = query.sort ?? DEFAULT_INTEGRATION_SORT;
+    const primarySort = appliedSort[0];
+
+    function sortByColumn(orderBy: string) {
+        if (!isIntegrationSortColumn(orderBy)) return;
+
+        if (
+            query.sort?.length === 1 &&
+            primarySort.orderBy === orderBy &&
+            primarySort.direction === 'descending'
+        ) {
+            resetQuery({ sort: undefined });
+        } else {
+            const direction =
+                primarySort.orderBy === orderBy && primarySort.direction === 'ascending'
+                    ? 'descending'
+                    : 'ascending';
+            resetQuery({ sort: [{ orderBy, direction }] });
+        }
+    }
+
+    function sortableHeader(column: IntegrationSortColumn) {
+        const index = appliedSort.findIndex(({ orderBy }) => orderBy === column);
+        const criterion = appliedSort[index];
+        const secondaryDirection =
+            index > 0 ? (criterion.direction === 'ascending' ? '↑' : '↓') : '';
+        return (
+            <Table.ColumnHeader
+                align={column === 'id' ? 'center' : undefined}
+                sortKey={column}
+                sortable
+            >
+                {t(`table.column.${INTEGRATION_SORT_COLUMNS[column]}`)}
+                {criterion && appliedSort.length > 1 && (
+                    <>
+                        <span
+                            aria-hidden="true"
+                            className="integration-sort-priority"
+                            data-sort-priority={`${index + 1}${secondaryDirection}`}
+                        />
+                        <span className="navds-sr-only">
+                            {' '}
+                            {t('sort.priorityDescription', {
+                                priority: index + 1,
+                                direction: t(`sort.${criterion.direction}`),
+                            })}
+                        </span>
+                    </>
+                )}
+            </Table.ColumnHeader>
+        );
+    }
+
+    const table = (
+        <Table sort={primarySort} onSortChange={sortByColumn} id={id}>
             <Table.Header>
                 <Table.Row>
                     <Table.ColumnHeader />
-                    <Table.ColumnHeader align={'center'} sortKey="id" sortable>
-                        {t('table.column.id')}
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader>{t('table.column.sourceApplicationId')}</Table.ColumnHeader>
-                    <Table.ColumnHeader sortKey="sourceApplicationIntegrationId" sortable>
-                        {t('table.column.sourceApplicationIntegrationId')}
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader>
-                        {t('table.column.sourceApplicationIntegrationIdDisplayName')}
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader>{t('table.column.destination')}</Table.ColumnHeader>
-                    <Table.ColumnHeader sortKey="state" sortable>
-                        {t('table.column.state')}
-                    </Table.ColumnHeader>
+                    {sortableHeader('id')}
+                    {sortableHeader('sourceApplicationName')}
+                    {sortableHeader('sourceApplicationIntegrationId')}
+                    {sortableHeader('integrationName')}
+                    {sortableHeader('destinationLabel')}
+                    {sortableHeader('state')}
                     <Table.ColumnHeader align={'center'}>
                         {t('table.column.total')}
                     </Table.ColumnHeader>
@@ -182,17 +266,23 @@ const IntegrationTable: React.FunctionComponent<IntegrationProps> = ({ id }: Int
                 </Table.Row>
             </Table.Header>
             <Table.Body>
-                {isLoading ? (
+                {isLoading && integrations.content.length === 0 ? (
                     <TableLoader columnLength={12} />
+                ) : nextPage > 0 && integrations.content.length === 0 ? (
+                    <Table.Row>
+                        <Table.DataCell colSpan={12}>{t('table.noIntegrations')}</Table.DataCell>
+                    </Table.Row>
                 ) : (
-                    integrations?.content?.map((value, i) => {
-                        const stats = detailedStats?.find(
-                            (stat) => stat.integrationId === value.id
-                        );
+                    integrations.content.map((value, i) => {
+                        const displayName =
+                            integrationNames.get(
+                                `${value.sourceApplicationId}:${value.sourceApplicationIntegrationId}`
+                            ) ?? value.displayName;
+                        const stats = detailedStats.find((stat) => stat.integrationId === value.id);
                         return (
                             <Table.ExpandableRow
                                 expandOnRowClick
-                                key={i}
+                                key={value.id ?? i}
                                 onOpenChange={(open) => {
                                     setFetchedContentIds((prev) => {
                                         if (open && value.id) {
@@ -210,7 +300,7 @@ const IntegrationTable: React.FunctionComponent<IntegrationProps> = ({ id }: Int
                                             onError={(error) => {
                                                 onError(error);
                                             }}
-                                            integration={value}
+                                            integration={{ ...value, displayName }}
                                         />
                                     )
                                 }
@@ -218,7 +308,7 @@ const IntegrationTable: React.FunctionComponent<IntegrationProps> = ({ id }: Int
                                 <Table.DataCell align={'center'}>{value.id}</Table.DataCell>
                                 <Table.DataCell scope="row">
                                     {
-                                        sourceApplications?.find(
+                                        sourceApplications.find(
                                             (sa) => sa.id === Number(value.sourceApplicationId)
                                         )?.displayName
                                     }
@@ -226,14 +316,14 @@ const IntegrationTable: React.FunctionComponent<IntegrationProps> = ({ id }: Int
                                 <Table.DataCell>
                                     {value.sourceApplicationIntegrationId}
                                 </Table.DataCell>
-                                <Table.DataCell>{value.displayName}</Table.DataCell>
+                                <Table.DataCell>{displayName}</Table.DataCell>
                                 <Table.DataCell>
                                     {getDestinationDisplayName(value.destination ?? '')}
                                 </Table.DataCell>
                                 <Table.DataCell>
                                     {getStateDisplayName(value.state ?? '')}
                                 </Table.DataCell>
-                                {!detailedStats ? (
+                                {isLoading && !stats ? (
                                     <TableLoader columnLength={5} type={'cells'} />
                                 ) : (
                                     <>
@@ -267,6 +357,18 @@ const IntegrationTable: React.FunctionComponent<IntegrationProps> = ({ id }: Int
             </Table.Body>
         </Table>
     );
-};
+
+    return (
+        <>
+            <IntegrationToolbar
+                sourceApplicationOptions={sourceApplicationOptions}
+                filters={query.filters}
+                sort={query.sort}
+                onApply={(filters, sort) => resetQuery({ filters, sort })}
+            />
+            {table}
+        </>
+    );
+}
 
 export default IntegrationTable;

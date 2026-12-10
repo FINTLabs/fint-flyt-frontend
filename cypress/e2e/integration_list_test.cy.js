@@ -41,7 +41,11 @@ describe('Testing integration list', () => {
             cy.get('thead tr th')
                 .should('have.length', tableHeaderTitles.length)
                 .each(($th, index) => {
-                    expect($th.text().replace(/\s+/g, ' ').trim()).to.eq(tableHeaderTitles[index]);
+                    const header = $th.clone();
+                    header.find('.navds-sr-only').remove();
+                    expect(header.text().replace(/\s+/g, ' ').trim()).to.eq(
+                        tableHeaderTitles[index]
+                    );
                 });
         });
 
@@ -69,6 +73,252 @@ describe('Testing integration list', () => {
             .find('td')
             .eq(4)
             .should('have.text', 'Arkivsak');
+    });
+
+    it('filters, appends the next page and resets the list when the query changes', () => {
+        const active = Array.from({ length: 27 }, (_, index) => ({
+            id: index + 100,
+            sourceApplicationId: index < 12 ? 3 : 2,
+            sourceApplicationIntegrationId: String(index),
+            destination: 'fylkesrad',
+            state: 'ACTIVE',
+        }));
+        const all = [...active, { ...active[0], id: 200, state: 'DEACTIVATED' }];
+
+        cy.intercept({ method: 'GET', pathname: '**/integrasjoner' }, (req) => {
+            const params = new URL(req.url).searchParams;
+            const page = Number(params.get('side'));
+            const size = Number(params.get('antall'));
+            const state = params.get('state');
+            const apps = params.getAll('sourceApplicationIds');
+            const matches = all.filter(
+                (integration) =>
+                    (!state || state === integration.state) &&
+                    (!apps.length || apps.includes(String(integration.sourceApplicationId)))
+            );
+            req.reply({
+                content: matches.slice(page * size, (page + 1) * size),
+                totalElements: matches.length,
+                totalPages: Math.ceil(matches.length / size),
+            });
+        }).as('integrationPage');
+
+        prep();
+        cy.wait('@integrationPage').then(({ request }) => {
+            expect(request.query).to.deep.equal({ side: '0', antall: '25' });
+        });
+        cy.contains('#integration-table th', 'Status').should(
+            'have.attr',
+            'aria-sort',
+            'ascending'
+        );
+        cy.contains('#integration-table th', 'Kildeapplikasjon').within(() => {
+            cy.get('[data-sort-priority="2↑"]').should('exist');
+            cy.get('button .navds-sr-only')
+                .should('contain.text', 'Sorteringsprioritet 2, Stigende')
+                .and('not.have.attr', 'aria-hidden');
+        });
+        cy.contains('#integration-table th', 'Integrasjonsnavn')
+            .find('[data-sort-priority="3↑"]')
+            .should('exist');
+
+        cy.get('[data-testid="filters-form-button"]').click();
+        cy.get('[data-testid="source-application-options"] input[value="3"]').check();
+        cy.get('[data-testid="source-application-options"] input[value="2"]').check();
+        cy.get('[data-testid="status-filter"]').click();
+        cy.get('[data-testid="filters-form"] select').select('ACTIVE');
+        cy.get('[data-testid="filters-submit"]').click();
+
+        cy.wait('@integrationPage').then(({ request }) => {
+            const params = new URL(request.url).searchParams;
+            expect(params.getAll('sourceApplicationIds')).to.have.members(['2', '3']);
+            expect(params.get('state')).to.equal('ACTIVE');
+            expect(params.get('side')).to.equal('0');
+        });
+
+        const chips = '[data-testid="active-filters"]';
+        cy.get(chips).within(() => {
+            cy.contains('button', 'Kildeapplikasjon: Digisak').should('be.visible');
+            cy.contains('button', 'Kildeapplikasjon: eGrunnerverv').should('be.visible');
+            cy.contains('button', 'Status: Aktiv').should('be.visible');
+        });
+
+        const rows = '#integration-table tbody .navds-table__toggle-expand-button';
+        cy.get(rows).should('have.length', 25);
+        cy.contains('button', /^Last inn mer$/).click();
+        cy.wait('@integrationPage').then(({ request }) => {
+            const params = new URL(request.url).searchParams;
+            expect(params.getAll('sourceApplicationIds')).to.have.members(['2', '3']);
+            expect(params.get('state')).to.equal('ACTIVE');
+            expect(params.get('side')).to.equal('1');
+        });
+        cy.get(rows).should('have.length', 27);
+        cy.get(rows).first().closest('tr').find('td').eq(1).should('have.text', '100');
+        cy.get(rows).last().closest('tr').find('td').eq(1).should('have.text', '126');
+        cy.contains('button', /^Last inn mer$/).should('not.exist');
+
+        cy.contains('#integration-table th button', /^Id$/).click();
+        cy.wait('@integrationPage').its('request.query').should('include', {
+            side: '0',
+            sort: 'id:ASC',
+        });
+        cy.get(rows).should('have.length', 25);
+
+        cy.contains(`${chips} button`, 'Kildeapplikasjon: Digisak').click();
+        cy.wait('@integrationPage').its('request.query').should('include', {
+            side: '0',
+            sourceApplicationIds: '2',
+            state: 'ACTIVE',
+        });
+        cy.get(rows).should('have.length', 15);
+
+        cy.contains(`${chips} button`, 'Status: Aktiv').click();
+        cy.wait('@integrationPage').then(({ request }) => {
+            expect(request.query.sourceApplicationIds).to.equal('2');
+            expect(request.query).not.to.have.property('state');
+        });
+
+        cy.contains(`${chips} button`, /^Fjern alle$/).click();
+        cy.get(chips).should('not.exist');
+        cy.wait('@integrationPage').then(({ request }) => {
+            expect(request.query).to.deep.equal({
+                side: '0',
+                antall: '25',
+                sort: 'id:ASC',
+            });
+        });
+
+        cy.get('[data-testid="filters-form-button"]').click();
+        cy.get('[data-testid="status-filter"]').click();
+        cy.get('[data-testid="filters-form"] select').select('ACTIVE');
+        cy.get('[data-testid="filters-submit"]').click();
+        cy.wait('@integrationPage').its('request.query').should('include', {
+            sort: 'id:ASC',
+            state: 'ACTIVE',
+        });
+        cy.get('[data-testid="filters-form-button"]').click();
+        cy.contains('[data-testid="filters-form"] button', /^Tilbakestill$/).click();
+        cy.wait('@integrationPage').its('request.query').should('deep.equal', {
+            side: '0',
+            antall: '25',
+            sort: 'id:ASC',
+        });
+
+        cy.get('[data-testid="filters-form-button"]').click();
+        cy.get('[data-testid="sort-filter"]').click();
+        cy.get('[data-testid="integration-sort-column-1"]').select('sourceApplicationName');
+        cy.get('[data-testid="integration-sort-direction-1"]').select('descending');
+        cy.contains('button', /^Legg til sortering$/).click();
+        cy.get('[data-testid="integration-sort-column-2"]').select('integrationName');
+        cy.get('[data-testid="filters-submit"]').click();
+
+        const expectedSort = ['sourceApplicationName:DESC', 'integrationName:ASC'];
+        cy.wait('@integrationPage').then(({ request }) => {
+            const params = new URL(request.url).searchParams;
+            expect(params.get('side')).to.equal('0');
+            expect(params.getAll('sort')).to.deep.equal(expectedSort);
+        });
+        cy.contains(
+            'p',
+            /Sortering · Kildeapplikasjon \(Synkende\) → Integrasjonsnavn \(Stigende\)/
+        );
+        cy.contains('button', /^Last inn mer$/).click();
+        cy.wait('@integrationPage').then(({ request }) => {
+            const params = new URL(request.url).searchParams;
+            expect(params.get('side')).to.equal('1');
+            expect(params.getAll('sort')).to.deep.equal(expectedSort);
+        });
+
+        cy.get('[data-testid="filters-form-button"]').click();
+        cy.contains('button', /^Bruk standardsortering$/).click();
+        cy.get('[data-testid="filters-submit"]').click();
+        cy.wait('@integrationPage').its('request.query').should('deep.equal', {
+            side: '0',
+            antall: '25',
+        });
+
+        cy.get('[data-testid="load-more-pagination"] select').select('10');
+        cy.wait('@integrationPage').its('request.query').should('deep.equal', {
+            side: '0',
+            antall: '10',
+        });
+        cy.get(rows).should('have.length', 10);
+        cy.contains('button', /^Last inn mer$/).click();
+        cy.wait('@integrationPage').its('request.query').should('deep.equal', {
+            side: '1',
+            antall: '10',
+        });
+        cy.get(rows).should('have.length', 20);
+    });
+
+    it('distinguishes an empty integration list from a failed request', () => {
+        cy.intercept(
+            { method: 'GET', pathname: '**/integrasjoner' },
+            { body: { content: [], totalElements: 0, totalPages: 0 } }
+        ).as('emptyIntegrationPage');
+
+        prep();
+        cy.wait('@emptyIntegrationPage');
+        cy.contains('#integration-table', 'Ingen integrasjoner å vise').should('be.visible');
+
+        cy.intercept(
+            { method: 'GET', pathname: '**/integrasjoner' },
+            { statusCode: 503, body: {} }
+        ).as('failedIntegrationPage');
+        cy.reload();
+        cy.wait('@failedIntegrationPage');
+        cy.contains('Det oppsto en feil under henting av data').should('be.visible');
+        cy.contains('#integration-table', 'Ingen integrasjoner å vise').should('not.exist');
+    });
+
+    it('keeps the filter actions visible at a narrow viewport while the source list scrolls', () => {
+        cy.viewport(390, 560);
+        const applications = Array.from({ length: 20 }, (_, index) => ({
+            id: index + 1,
+            displayName: `Kildeapplikasjon ${index + 1}`,
+            available: true,
+        }));
+
+        cy.intercept('GET', '**/authorization/sourceapplications', applications);
+        cy.fixture('me.json').then((user) => {
+            cy.intercept('GET', '**/authorization/me', {
+                ...user,
+                sourceApplicationIds: applications.map(({ id }) => id),
+            });
+        });
+
+        prep();
+        cy.get('[data-testid="filters-form-button"]').click();
+
+        const options = '[data-testid="source-application-options"]';
+        cy.get(options).should(($options) => {
+            expect($options[0].scrollHeight).to.be.greaterThan($options[0].clientHeight);
+        });
+        cy.get(options).scrollTo('bottom');
+        cy.get(`${options} input[value="20"]`).check();
+
+        cy.get('[data-testid="filters-form"]').within(() => {
+            for (const label of ['Søk', 'Tilbakestill']) {
+                cy.contains('button', label).should(($button) => {
+                    const button = $button[0];
+                    const { left, right, top, bottom } = button.getBoundingClientRect();
+                    const elementAtCenter = button.ownerDocument.elementFromPoint(
+                        (left + right) / 2,
+                        (top + bottom) / 2
+                    );
+                    expect(button.contains(elementAtCenter), label).to.be.true;
+                });
+            }
+            cy.contains('button', /^Søk$/).click();
+        });
+
+        cy.contains(
+            '[data-testid="active-filters"] button',
+            'Kildeapplikasjon: Kildeapplikasjon 20'
+        ).should('be.visible');
+        cy.get('[data-testid="filters-form-button"]').click();
+        cy.contains('[data-testid="filters-form"] button', /^Tilbakestill$/).click();
+        cy.get('[data-testid="active-filters"]').should('not.exist');
     });
 
     it('should open panel', () => {

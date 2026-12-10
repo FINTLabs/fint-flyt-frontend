@@ -5,6 +5,15 @@ export const ABOUT_VERSIONS_NN =
 
 export const VERSION_DATA_NN: VersionEntry[] = [
     {
+        heading: 'Desember 2026',
+        updates: [
+            {
+                title: 'Oppdatert integrasjonsoversikt.',
+                text: 'Du kan no filtrere på éin eller fleire kjeldeapplikasjonar og på status. Du kan fjerne filtrera enkeltvis eller samla rett over tabellen. Aktive integrasjonar blir viste først. Innanfor kvar status blir lista sortert alfabetisk etter kjeldeapplikasjon og integrasjonsnamn. Oversikta viser 25 integrasjonar som standard. Vel «Last inn meir» for å sjå fleire treff.',
+            },
+        ],
+    },
+    {
         heading: 'November 2026',
         updates: [
             {

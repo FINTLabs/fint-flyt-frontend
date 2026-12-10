@@ -150,6 +150,32 @@
             "help": {
                 "header": "Oversikt over integrasjonar. Her kan du sjå alle integrasjonane og tilhøyrande konfigurasjonar, laga nye konfigurasjonar for ein integrasjon eller aktivera ein konfigurasjon"
             },
+            "filter": {
+                "trigger": "Filtrer tabellen",
+                "sourceApplication": "Vel kjeldeapplikasjon",
+                "all": "Alle",
+                "active": "Aktiv",
+                "deactivated": "Deaktivert",
+                "reset": "Tilbakestill",
+                "removeAll": "Fjern alle",
+                "apply": "Søk",
+                "loadMore": "Last inn meir"
+            },
+            "sort": {
+                "label": "Sortering",
+                "summary": "Sortering · {{criteria}}",
+                "priorityDescription": "Sorteringsprioritet {{priority}}, {{direction}}",
+                "column": "Kolonne {{priority}}",
+                "direction": "Retning {{priority}}",
+                "ascending": "Stigande",
+                "descending": "Fallande",
+                "moveUp": "Flytt opp",
+                "moveUpCriterion": "Flytt sortering {{priority}} opp",
+                "remove": "Fjern",
+                "removeCriterion": "Fjern sortering {{priority}}",
+                "add": "Legg til sortering",
+                "reset": "Bruk standardsortering"
+            },
             "button": {
                 "newIntegration": "Ny integrasjon",
                 "newConfiguration": "Ny konfigurasjon"
@@ -164,6 +190,7 @@
                 "drafts": "Utkast",
                 "configurationID": "Konfigurasjonid",
                 "noElements": "Ingen element",
+                "noIntegrations": "Ingen integrasjonar å vise",
                 "show": "Vis",
                 "edit": "Rediger",
                 "deleteDraft": "Slett utkast",

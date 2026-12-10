@@ -217,6 +217,42 @@ iframe#webpack-dev-server-client-overlay {
     }
 }
 
+.filter-toolbar-menu-content.integration-filter-menu {
+    min-width: min(40rem, calc(100vw - 1.5rem));
+
+    .filter-menu-options {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .integration-source-application-options,
+    .integration-sort-options {
+        max-block-size: min(16rem, 35dvh);
+        overflow-y: auto;
+        padding: 4px;
+    }
+
+    .filter-menu-actions {
+        position: sticky;
+        inset-block-end: 0;
+        background-color: var(--a-surface-default);
+    }
+}
+
+.integration-sort-priority {
+    margin-inline-start: 0.35rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+.integration-sort-priority::before {
+    content: attr(data-sort-priority);
+}
+
+#integration-table th[aria-sort='none'] button:has(.integration-sort-priority) > svg {
+    display: none;
+}
+
 .table-toolbar-sort-menu {
     --a-surface-action-selected: var(--novari-theme-purple-dark);
     --ax-bg-strong-pressed: var(--novari-theme-purple-dark);
