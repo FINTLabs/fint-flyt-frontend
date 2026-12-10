@@ -14,10 +14,10 @@ export default defineConfig(({ mode }) => {
         build: {
             assetsDir: 'static',
             sourcemap: false,
-            rollupOptions: {
+            rolldownOptions: {
                 output: {
-                    manualChunks(id: string) {
-                        if (id.includes('node_modules')) return 'vendor';
+                    codeSplitting: {
+                        groups: [{ name: 'vendor', test: /node_modules/ }],
                     },
                 },
             },
