@@ -1,12 +1,14 @@
-import { Button, HStack, Table } from '@navikt/ds-react';
-import { useContext, useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { Table } from '@navikt/ds-react';
+import { useCallback, useContext, useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import useInstanceFlowTrackingRepository from '../../../shared/api/useInstanceFlowTrackingRepository';
 import useIntegrationConfigurationRepository from '../../../shared/api/useIntegrationConfigurationRepository';
-import { CustomSelect } from '../../../shared/components/table/pagination/CustomSelect';
 import TableLoader from '../../../shared/components/table/TableLoader';
-import { useTablePageError } from '../../../shared/components/table/TablePageContext';
+import {
+    useTablePageError,
+    useTablePagination,
+} from '../../../shared/components/table/TablePageContext';
 import { AuthorizationContext } from '../../../shared/context/AuthorizationContext';
 import { SourceApplicationContext } from '../../../shared/context/SourceApplicationContext';
 import { sourceApplicationsToSelectable } from '../../../shared/util/formUtil';
@@ -47,6 +49,7 @@ function IntegrationTable({ id }: { id: string }) {
 
     const { t } = useTranslation('translations', { keyPrefix: 'pages.integrations' });
     const onError = useTablePageError();
+    const { setPaginationMeta } = useTablePagination();
 
     const [query, setQuery] = useState<IntegrationQuery>({
         page: 0,
@@ -146,13 +149,34 @@ function IntegrationTable({ id }: { id: string }) {
         return () => controller.abort();
     }, [query]);
 
-    function resetQuery(changes: Partial<Omit<IntegrationQuery, 'page'>>) {
+    const resetQuery = useCallback((changes: Partial<Omit<IntegrationQuery, 'page'>>) => {
         setIntegrations(EMPTY_LIST);
         setDetailedStats([]);
         setFetchedContentIds([]);
         setIsLoading(true);
         setQuery((previous) => ({ ...previous, ...changes, page: 0 }));
-    }
+    }, []);
+
+    const { nextPage, totalPages } = integrations;
+    useEffect(() => {
+        setPaginationMeta({
+            loadMoreControls: {
+                size: query.size,
+                options: PAGE_SIZES,
+                sizeLabel: t('numberPerPage'),
+                loadMoreLabel: t('filter.loadMore'),
+                onSizeChange: (size) => resetQuery({ size }),
+                isLoading,
+                onLoadMore:
+                    nextPage < totalPages
+                        ? () => {
+                              setIsLoading(true);
+                              setQuery((previous) => ({ ...previous, page: nextPage }));
+                          }
+                        : undefined,
+            },
+        });
+    }, [isLoading, nextPage, query.size, resetQuery, setPaginationMeta, t, totalPages]);
 
     const sourceApplicationOptions = sourceApplicationsToSelectable(
         sourceApplications.filter((application) =>
@@ -184,7 +208,8 @@ function IntegrationTable({ id }: { id: string }) {
     function sortableHeader(column: IntegrationSortColumn) {
         const index = appliedSort.findIndex(({ orderBy }) => orderBy === column);
         const criterion = appliedSort[index];
-        const secondaryDirection = index > 0 ? (criterion.direction === 'ascending' ? '↑' : '↓') : '';
+        const secondaryDirection =
+            index > 0 ? (criterion.direction === 'ascending' ? '↑' : '↓') : '';
         return (
             <Table.ColumnHeader
                 align={column === 'id' ? 'center' : undefined}
@@ -193,11 +218,20 @@ function IntegrationTable({ id }: { id: string }) {
             >
                 {t(`table.column.${INTEGRATION_SORT_COLUMNS[column]}`)}
                 {criterion && appliedSort.length > 1 && (
-                    <span
-                        aria-hidden="true"
-                        className="integration-sort-priority"
-                        data-sort-priority={`${index + 1}${secondaryDirection}`}
-                    />
+                    <>
+                        <span
+                            aria-hidden="true"
+                            className="integration-sort-priority"
+                            data-sort-priority={`${index + 1}${secondaryDirection}`}
+                        />
+                        <span className="navds-sr-only">
+                            {' '}
+                            {t('sort.priorityDescription', {
+                                priority: index + 1,
+                                direction: t(`sort.${criterion.direction}`),
+                            })}
+                        </span>
+                    </>
                 )}
             </Table.ColumnHeader>
         );
@@ -234,9 +268,9 @@ function IntegrationTable({ id }: { id: string }) {
             <Table.Body>
                 {isLoading && integrations.content.length === 0 ? (
                     <TableLoader columnLength={12} />
-                ) : integrations.content.length === 0 ? (
+                ) : nextPage > 0 && integrations.content.length === 0 ? (
                     <Table.Row>
-                        <Table.DataCell colSpan={12}>{t('table.noElements')}</Table.DataCell>
+                        <Table.DataCell colSpan={12}>{t('table.noIntegrations')}</Table.DataCell>
                     </Table.Row>
                 ) : (
                     integrations.content.map((value, i) => {
@@ -333,29 +367,6 @@ function IntegrationTable({ id }: { id: string }) {
                 onApply={(filters, sort) => resetQuery({ filters, sort })}
             />
             {table}
-            <HStack justify="center" gap="10">
-                <CustomSelect
-                    options={PAGE_SIZES}
-                    label={t('numberPerPage')}
-                    hideLabel
-                    value={query.size}
-                    onChange={(size) => resetQuery({ size: Number(size) })}
-                />
-                {integrations.nextPage < integrations.totalPages && (
-                    <Button
-                        type="button"
-                        variant="secondary"
-                        size="small"
-                        loading={isLoading}
-                        onClick={() => {
-                            setIsLoading(true);
-                            setQuery((previous) => ({ ...previous, page: integrations.nextPage }));
-                        }}
-                    >
-                        {t('filter.loadMore')}
-                    </Button>
-                )}
-            </HStack>
         </>
     );
 }

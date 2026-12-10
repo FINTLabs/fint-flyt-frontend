@@ -95,7 +95,7 @@ export function IntegrationToolbar({ sourceApplicationOptions, filters, sort, on
                         setDraft(filters);
                         setDraftSort(sort);
                     }}
-                    onClear={() => onApply(EMPTY_INTEGRATION_FILTERS)}
+                    onClear={clearFilters}
                     onSave={() => onApply(draft, draftSort)}
                     sections={[
                         {

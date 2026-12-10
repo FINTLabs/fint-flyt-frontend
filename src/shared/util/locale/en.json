@@ -164,6 +164,7 @@
             "sort": {
                 "label": "Sort order",
                 "summary": "Sort order · {{criteria}}",
+                "priorityDescription": "Sort priority {{priority}}, {{direction}}",
                 "column": "Column {{priority}}",
                 "direction": "Direction {{priority}}",
                 "ascending": "Ascending",
@@ -189,6 +190,7 @@
                 "drafts": "Drafts",
                 "configurationID": "Configuration id",
                 "noElements": "No elements",
+                "noIntegrations": "No integrations to display",
                 "show": "Show",
                 "edit": "Edit",
                 "deleteDraft": "Delete draft",

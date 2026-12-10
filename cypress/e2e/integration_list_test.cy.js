@@ -41,7 +41,11 @@ describe('Testing integration list', () => {
             cy.get('thead tr th')
                 .should('have.length', tableHeaderTitles.length)
                 .each(($th, index) => {
-                    expect($th.text().replace(/\s+/g, ' ').trim()).to.eq(tableHeaderTitles[index]);
+                    const header = $th.clone();
+                    header.find('.navds-sr-only').remove();
+                    expect(header.text().replace(/\s+/g, ' ').trim()).to.eq(
+                        tableHeaderTitles[index]
+                    );
                 });
         });
 
@@ -108,9 +112,12 @@ describe('Testing integration list', () => {
             'aria-sort',
             'ascending'
         );
-        cy.contains('#integration-table th', 'Kildeapplikasjon')
-            .find('[data-sort-priority="2↑"]')
-            .should('exist');
+        cy.contains('#integration-table th', 'Kildeapplikasjon').within(() => {
+            cy.get('[data-sort-priority="2↑"]').should('exist');
+            cy.get('button .navds-sr-only')
+                .should('contain.text', 'Sorteringsprioritet 2, Stigende')
+                .and('not.have.attr', 'aria-hidden');
+        });
         cy.contains('#integration-table th', 'Integrasjonsnavn')
             .find('[data-sort-priority="3↑"]')
             .should('exist');
@@ -182,6 +189,22 @@ describe('Testing integration list', () => {
         });
 
         cy.get('[data-testid="filters-form-button"]').click();
+        cy.get('[data-testid="status-filter"]').click();
+        cy.get('[data-testid="filters-form"] select').select('ACTIVE');
+        cy.get('[data-testid="filters-submit"]').click();
+        cy.wait('@integrationPage').its('request.query').should('include', {
+            sort: 'id:ASC',
+            state: 'ACTIVE',
+        });
+        cy.get('[data-testid="filters-form-button"]').click();
+        cy.contains('[data-testid="filters-form"] button', /^Tilbakestill$/).click();
+        cy.wait('@integrationPage').its('request.query').should('deep.equal', {
+            side: '0',
+            antall: '25',
+            sort: 'id:ASC',
+        });
+
+        cy.get('[data-testid="filters-form-button"]').click();
         cy.get('[data-testid="sort-filter"]').click();
         cy.get('[data-testid="integration-sort-column-1"]').select('sourceApplicationName');
         cy.get('[data-testid="integration-sort-direction-1"]').select('descending');
@@ -213,6 +236,39 @@ describe('Testing integration list', () => {
             side: '0',
             antall: '25',
         });
+
+        cy.get('[data-testid="load-more-pagination"] select').select('10');
+        cy.wait('@integrationPage').its('request.query').should('deep.equal', {
+            side: '0',
+            antall: '10',
+        });
+        cy.get(rows).should('have.length', 10);
+        cy.contains('button', /^Last inn mer$/).click();
+        cy.wait('@integrationPage').its('request.query').should('deep.equal', {
+            side: '1',
+            antall: '10',
+        });
+        cy.get(rows).should('have.length', 20);
+    });
+
+    it('distinguishes an empty integration list from a failed request', () => {
+        cy.intercept(
+            { method: 'GET', pathname: '**/integrasjoner' },
+            { body: { content: [], totalElements: 0, totalPages: 0 } }
+        ).as('emptyIntegrationPage');
+
+        prep();
+        cy.wait('@emptyIntegrationPage');
+        cy.contains('#integration-table', 'Ingen integrasjoner å vise').should('be.visible');
+
+        cy.intercept(
+            { method: 'GET', pathname: '**/integrasjoner' },
+            { statusCode: 503, body: {} }
+        ).as('failedIntegrationPage');
+        cy.reload();
+        cy.wait('@failedIntegrationPage');
+        cy.contains('Det oppsto en feil under henting av data').should('be.visible');
+        cy.contains('#integration-table', 'Ingen integrasjoner å vise').should('not.exist');
     });
 
     it('keeps the filter actions visible at a narrow viewport while the source list scrolls', () => {

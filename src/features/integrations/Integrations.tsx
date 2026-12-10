@@ -29,7 +29,7 @@ const Integrations: React.FC = () => {
     }, []);
 
     return (
-        <TableLayoutWrapper paginationVariant="none">
+        <TableLayoutWrapper paginationVariant="load-more">
             <IntegrationTable id="integration-table" />
         </TableLayoutWrapper>
     );

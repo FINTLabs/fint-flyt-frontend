@@ -1,4 +1,4 @@
-import { Button, HStack } from '@navikt/ds-react';
+import { Box, Button, HStack } from '@navikt/ds-react';
 import { FunctionComponent, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
@@ -7,6 +7,49 @@ import { IPaginationSelect } from '../../../types/TableTypes';
 import { CustomSelect } from './CustomSelect';
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100, 1000] as const;
+
+export type LoadMoreControlsProps = {
+    size: number;
+    options: IPaginationSelect[];
+    sizeLabel: string;
+    loadMoreLabel: string;
+    onSizeChange: (size: number) => void;
+    onLoadMore?: () => void;
+    isLoading?: boolean;
+};
+
+export function LoadMoreControls({
+    size,
+    options,
+    sizeLabel,
+    loadMoreLabel,
+    onSizeChange,
+    onLoadMore,
+    isLoading,
+}: LoadMoreControlsProps) {
+    return (
+        <HStack justify="center" gap="10" data-testid="load-more-pagination">
+            <CustomSelect
+                options={options}
+                onChange={(value) => onSizeChange(Number(value))}
+                label={sizeLabel}
+                hideLabel
+                value={size}
+            />
+            {onLoadMore && (
+                <Button
+                    variant="secondary"
+                    type="button"
+                    size="small"
+                    loading={isLoading}
+                    onClick={onLoadMore}
+                >
+                    {loadMoreLabel}
+                </Button>
+            )}
+        </HStack>
+    );
+}
 
 type Props = {
     hide?: boolean;
@@ -78,24 +121,16 @@ const LoadMorePagination: FunctionComponent<Props> = ({ hide, onFetchMore }) => 
     if (hide) return null;
 
     return (
-        <HStack justify="center" style={{ marginTop: '16px' }} gap="10">
-            <CustomSelect
+        <Box marginBlock="4 0">
+            <LoadMoreControls
+                size={numberOfRows}
                 options={selectOptions}
-                onChange={(val) => handleFetchMore(1, Number(val))}
-                label={t('numberPerPage')}
-                hideLabel
-                value={numberOfRows}
+                sizeLabel={t('numberPerPage')}
+                loadMoreLabel={t('filter.loadMore')}
+                onSizeChange={(size) => handleFetchMore(1, size)}
+                onLoadMore={() => handleFetchMore()}
             />
-
-            <Button
-                variant="secondary"
-                type={'button'}
-                size={'small'}
-                onClick={() => handleFetchMore()}
-            >
-                {t('filter.loadMore')}
-            </Button>
-        </HStack>
+        </Box>
     );
 };
 

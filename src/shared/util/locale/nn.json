@@ -164,6 +164,7 @@
             "sort": {
                 "label": "Sortering",
                 "summary": "Sortering · {{criteria}}",
+                "priorityDescription": "Sorteringsprioritet {{priority}}, {{direction}}",
                 "column": "Kolonne {{priority}}",
                 "direction": "Retning {{priority}}",
                 "ascending": "Stigande",
@@ -189,6 +190,7 @@
                 "drafts": "Utkast",
                 "configurationID": "Konfigurasjonid",
                 "noElements": "Ingen element",
+                "noIntegrations": "Ingen integrasjonar å vise",
                 "show": "Vis",
                 "edit": "Rediger",
                 "deleteDraft": "Slett utkast",
