@@ -1,4 +1,4 @@
-import { Button, HStack, SortState, Table } from '@navikt/ds-react';
+import { Button, HStack, Table } from '@navikt/ds-react';
 import { useContext, useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -10,15 +10,17 @@ import { useTablePageError } from '../../../shared/components/table/TablePageCon
 import { AuthorizationContext } from '../../../shared/context/AuthorizationContext';
 import { SourceApplicationContext } from '../../../shared/context/SourceApplicationContext';
 import { sourceApplicationsToSelectable } from '../../../shared/util/formUtil';
-import {
-    getDestinationDisplayName,
-    getStateDisplayName,
-    handleSortByColumn,
-    toApiSortDirection,
-} from '../../../shared/util/tableUtil';
+import { getDestinationDisplayName, getStateDisplayName } from '../../../shared/util/tableUtil';
 import { ISourceApplication } from '../../configuration/types/SourceApplication';
 import { IIntegrationDetailedStatistics } from '../../instances/types/Event';
 import { IIntegration } from '../../newIntegration/types/Integration';
+import {
+    DEFAULT_INTEGRATION_SORT,
+    INTEGRATION_SORT_COLUMNS,
+    IntegrationSort,
+    IntegrationSortColumn,
+    isIntegrationSortColumn,
+} from '../integrationSort';
 import IntegrationPanel from './IntegrationPanel';
 import {
     EMPTY_INTEGRATION_FILTERS,
@@ -32,7 +34,7 @@ type IntegrationQuery = {
     page: number;
     size: number;
     filters: IntegrationFilters;
-    sort?: SortState;
+    sort?: IntegrationSort[];
 };
 
 const EMPTY_LIST = { content: [] as IIntegration[], nextPage: 0, totalPages: 0 };
@@ -91,14 +93,11 @@ function IntegrationTable({ id }: { id: string }) {
             onError(undefined);
 
             try {
-                const { data } = await getIntegrations(
-                    request.page,
-                    request.size,
-                    request.sort?.orderBy,
-                    toApiSortDirection(request.sort?.direction),
-                    request.filters,
-                    signal
-                );
+                const { data } = await getIntegrations(request.page, request.size, {
+                    sort: request.sort,
+                    filters: request.filters,
+                    signal,
+                });
                 if (signal.aborted) return;
 
                 setIntegrations((previous) => {
@@ -161,31 +160,60 @@ function IntegrationTable({ id }: { id: string }) {
         )
     );
 
+    const appliedSort = query.sort ?? DEFAULT_INTEGRATION_SORT;
+    const primarySort = appliedSort[0];
+
+    function sortByColumn(orderBy: string) {
+        if (!isIntegrationSortColumn(orderBy)) return;
+
+        if (
+            query.sort?.length === 1 &&
+            primarySort.orderBy === orderBy &&
+            primarySort.direction === 'descending'
+        ) {
+            resetQuery({ sort: undefined });
+        } else {
+            const direction =
+                primarySort.orderBy === orderBy && primarySort.direction === 'ascending'
+                    ? 'descending'
+                    : 'ascending';
+            resetQuery({ sort: [{ orderBy, direction }] });
+        }
+    }
+
+    function sortableHeader(column: IntegrationSortColumn) {
+        const index = appliedSort.findIndex(({ orderBy }) => orderBy === column);
+        const criterion = appliedSort[index];
+        const secondaryDirection = index > 0 ? (criterion.direction === 'ascending' ? '↑' : '↓') : '';
+        return (
+            <Table.ColumnHeader
+                align={column === 'id' ? 'center' : undefined}
+                sortKey={column}
+                sortable
+            >
+                {t(`table.column.${INTEGRATION_SORT_COLUMNS[column]}`)}
+                {criterion && appliedSort.length > 1 && (
+                    <span
+                        aria-hidden="true"
+                        className="integration-sort-priority"
+                        data-sort-priority={`${index + 1}${secondaryDirection}`}
+                    />
+                )}
+            </Table.ColumnHeader>
+        );
+    }
+
     const table = (
-        <Table
-            sort={query.sort}
-            onSortChange={(sortKey) =>
-                handleSortByColumn(sortKey, query.sort, (sort) => resetQuery({ sort }))
-            }
-            id={id}
-        >
+        <Table sort={primarySort} onSortChange={sortByColumn} id={id}>
             <Table.Header>
                 <Table.Row>
                     <Table.ColumnHeader />
-                    <Table.ColumnHeader align={'center'} sortKey="id" sortable>
-                        {t('table.column.id')}
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader>{t('table.column.sourceApplicationId')}</Table.ColumnHeader>
-                    <Table.ColumnHeader sortKey="sourceApplicationIntegrationId" sortable>
-                        {t('table.column.sourceApplicationIntegrationId')}
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader>
-                        {t('table.column.sourceApplicationIntegrationIdDisplayName')}
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader>{t('table.column.destination')}</Table.ColumnHeader>
-                    <Table.ColumnHeader sortKey="state" sortable>
-                        {t('table.column.state')}
-                    </Table.ColumnHeader>
+                    {sortableHeader('id')}
+                    {sortableHeader('sourceApplicationName')}
+                    {sortableHeader('sourceApplicationIntegrationId')}
+                    {sortableHeader('integrationName')}
+                    {sortableHeader('destinationLabel')}
+                    {sortableHeader('state')}
                     <Table.ColumnHeader align={'center'}>
                         {t('table.column.total')}
                     </Table.ColumnHeader>
@@ -301,7 +329,8 @@ function IntegrationTable({ id }: { id: string }) {
             <IntegrationToolbar
                 sourceApplicationOptions={sourceApplicationOptions}
                 filters={query.filters}
-                onApply={(filters) => resetQuery({ filters })}
+                sort={query.sort}
+                onApply={(filters, sort) => resetQuery({ filters, sort })}
             />
             {table}
             <HStack justify="center" gap="10">

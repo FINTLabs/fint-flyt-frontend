@@ -161,6 +161,20 @@
                 "apply": "Search",
                 "loadMore": "Load more"
             },
+            "sort": {
+                "label": "Sort order",
+                "summary": "Sort order · {{criteria}}",
+                "column": "Column {{priority}}",
+                "direction": "Direction {{priority}}",
+                "ascending": "Ascending",
+                "descending": "Descending",
+                "moveUp": "Move up",
+                "moveUpCriterion": "Move sort criterion {{priority}} up",
+                "remove": "Remove",
+                "removeCriterion": "Remove sort criterion {{priority}}",
+                "add": "Add sort criterion",
+                "reset": "Use default sort order"
+            },
             "button": {
                 "newIntegration": "New integration",
                 "newConfiguration": "New configuration"

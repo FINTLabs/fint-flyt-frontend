@@ -163,6 +163,20 @@
                 "apply": "Søk",
                 "loadMore": "Last inn mer"
             },
+            "sort": {
+                "label": "Sortering",
+                "summary": "Sortering · {{criteria}}",
+                "column": "Kolonne {{priority}}",
+                "direction": "Retning {{priority}}",
+                "ascending": "Stigende",
+                "descending": "Synkende",
+                "moveUp": "Flytt opp",
+                "moveUpCriterion": "Flytt sortering {{priority}} opp",
+                "remove": "Fjern",
+                "removeCriterion": "Fjern sortering {{priority}}",
+                "add": "Legg til sortering",
+                "reset": "Bruk standardsortering"
+            },
             "button": {
                 "newIntegration": "Ny integrasjon",
                 "newConfiguration": "Ny konfigurasjon"

@@ -1,4 +1,12 @@
-import { Button, Checkbox, CheckboxGroup, HStack, Select, VStack } from '@navikt/ds-react';
+import {
+    BodyShort,
+    Button,
+    Checkbox,
+    CheckboxGroup,
+    HStack,
+    Select,
+    VStack,
+} from '@navikt/ds-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
@@ -8,6 +16,12 @@ import { ActiveFilterChip, ActiveFilters } from '../../../shared/components/tabl
 import { FilterDropdownMenu } from '../../../shared/components/table/FilterDropdownMenu';
 import { TableToolbar } from '../../../shared/components/table/TableToolbar';
 import { ISelect } from '../../../shared/types/Select';
+import {
+    DEFAULT_INTEGRATION_SORT,
+    INTEGRATION_SORT_COLUMNS,
+    IntegrationSort,
+} from '../integrationSort';
+import { IntegrationSortEditor } from './IntegrationSortEditor';
 
 export type IntegrationFilters = {
     sourceApplicationIds: string[];
@@ -22,16 +36,24 @@ export const EMPTY_INTEGRATION_FILTERS: IntegrationFilters = {
 type Props = {
     sourceApplicationOptions: ISelect[];
     filters: IntegrationFilters;
-    onApply: (filters: IntegrationFilters) => void;
+    sort?: IntegrationSort[];
+    onApply: (filters: IntegrationFilters, sort?: IntegrationSort[]) => void;
 };
 
-export function IntegrationToolbar({ sourceApplicationOptions, filters, onApply }: Props) {
+export function IntegrationToolbar({ sourceApplicationOptions, filters, sort, onApply }: Props) {
     const { t } = useTranslation('translations', { keyPrefix: 'pages.integrations' });
     const [draft, setDraft] = useState(filters);
+    const [draftSort, setDraftSort] = useState(sort);
+    const sortSummary = (sort ?? DEFAULT_INTEGRATION_SORT)
+        .map(
+            ({ orderBy, direction }) =>
+                `${t(`table.column.${INTEGRATION_SORT_COLUMNS[orderBy]}`)} (${t(`sort.${direction}`)})`
+        )
+        .join(' → ');
 
     function applyFilters(next: IntegrationFilters) {
         setDraft(next);
-        onApply(next);
+        onApply(next, sort);
     }
 
     const clearFilters = () => applyFilters(EMPTY_INTEGRATION_FILTERS);
@@ -69,8 +91,12 @@ export function IntegrationToolbar({ sourceApplicationOptions, filters, onApply 
                     triggerLabel={t('filter.trigger')}
                     clearLabel={t('filter.reset')}
                     searchLabel={t('filter.apply')}
-                    onClear={clearFilters}
-                    onSave={() => onApply(draft)}
+                    onOpen={() => {
+                        setDraft(filters);
+                        setDraftSort(sort);
+                    }}
+                    onClear={() => onApply(EMPTY_INTEGRATION_FILTERS)}
+                    onSave={() => onApply(draft, draftSort)}
                     sections={[
                         {
                             id: 'source-application',
@@ -119,18 +145,30 @@ export function IntegrationToolbar({ sourceApplicationOptions, filters, onApply 
                                 </Select>
                             ),
                         },
+                        {
+                            id: 'sort',
+                            label: t('sort.label'),
+                            content: (
+                                <IntegrationSortEditor sort={draftSort} onChange={setDraftSort} />
+                            ),
+                        },
                     ]}
                 />
             }
             footer={
-                chips.length > 0 && (
-                    <ActiveFilters
-                        chips={chips}
-                        emptyLabel=""
-                        removeAllLabel={t('filter.removeAll')}
-                        onClearAll={clearFilters}
-                    />
-                )
+                <VStack gap="2">
+                    {chips.length > 0 && (
+                        <ActiveFilters
+                            chips={chips}
+                            emptyLabel=""
+                            removeAllLabel={t('filter.removeAll')}
+                            onClearAll={clearFilters}
+                        />
+                    )}
+                    <BodyShort size="small" aria-live="polite">
+                        {t('sort.summary', { criteria: sortSummary })}
+                    </BodyShort>
+                </VStack>
             }
             end={
                 <HStack gap="2" align="center">

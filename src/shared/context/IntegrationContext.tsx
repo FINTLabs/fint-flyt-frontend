@@ -120,7 +120,10 @@ const IntegrationProvider = ({ children }: ContextProps) => {
             const [statisticsResponse, userDataResponse, integrationResponse] = await Promise.all([
                 InstanceFlowTrackingRepository.getAllStatistics(),
                 AuthorizationRepository.getUserData(),
-                IntegrationConfigurationRepository.getIntegrations(0, 1000, 'state', 'ASC'),
+                IntegrationConfigurationRepository.getIntegrations(0, 1000, {
+                    sortProperty: 'state',
+                    sortDirection: 'ASC',
+                }),
             ]);
 
             const statistics: ITotalStatistics = statisticsResponse.data || [];

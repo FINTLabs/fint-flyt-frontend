@@ -8,9 +8,11 @@ import {
     IInstanceMetadataContent,
     IIntegrationMetadata,
 } from '../../features/configuration/types/Metadata/IntegrationMetadata';
+import { IntegrationSort } from '../../features/integrations/integrationSort';
 import { IIntegration, IIntegrationPatch } from '../../features/newIntegration/types/Integration';
 import { IValueConverting } from '../../features/valueConverting/types/ValueConverting';
 import { Page } from '../types/TableTypes';
+import { toApiSortDirection } from '../util/tableUtil';
 import { ApiAdapterContext } from './ApiAdapterContext';
 
 const API_URL = import.meta.env.VITE_API_INTGR_CONF || '';
@@ -32,6 +34,14 @@ export type GetValueConvertingsParams = {
     modifiedBy?: string;
     modifiedFrom?: string;
     modifiedTo?: string;
+};
+
+type GetIntegrationsOptions = {
+    sortProperty?: string;
+    sortDirection?: 'ASC' | 'DESC';
+    sort?: IntegrationSort[];
+    filters?: { sourceApplicationIds: string[]; state: string };
+    signal?: AbortSignal;
 };
 
 export default function useIntegrationConfigurationRepository() {
@@ -132,10 +142,7 @@ export default function useIntegrationConfigurationRepository() {
     const getIntegrations = (
         page: number,
         size: number | null,
-        sortProperty?: string,
-        sortDirection?: string,
-        filters?: { sourceApplicationIds: string[]; state: string },
-        signal?: AbortSignal
+        { sortProperty, sortDirection, sort, filters, signal }: GetIntegrationsOptions = {}
     ) => {
         return get<Page<IIntegration>>(API_URL, '/api/intern/integrasjoner', {
             params: {
@@ -143,6 +150,9 @@ export default function useIntegrationConfigurationRepository() {
                 antall: size,
                 sorteringFelt: sortProperty,
                 sorteringRetning: sortDirection,
+                sort: sort?.map(
+                    ({ orderBy, direction }) => `${orderBy}:${toApiSortDirection(direction)}`
+                ),
                 sourceApplicationIds: filters?.sourceApplicationIds,
                 state: filters?.state || undefined,
             },

@@ -17,6 +17,7 @@ type Props = {
     triggerLabel: string;
     clearLabel: string;
     searchLabel: string;
+    onOpen?: () => void;
     onClear: () => void;
     onSave: () => void;
 };
@@ -29,6 +30,7 @@ export function FilterDropdownMenu({
     triggerLabel,
     clearLabel,
     searchLabel,
+    onOpen,
     onClear,
     onSave,
 }: Props) {
@@ -42,7 +44,13 @@ export function FilterDropdownMenu({
     const activeSection = sections.find((section) => section.id === activeItem);
 
     return (
-        <ActionMenu open={isOpen} onOpenChange={setIsOpen}>
+        <ActionMenu
+            open={isOpen}
+            onOpenChange={(open) => {
+                if (open) onOpen?.();
+                setIsOpen(open);
+            }}
+        >
             <ActionMenu.Trigger data-testid="filters-form-button">
                 <Button
                     data-color="neutral"
