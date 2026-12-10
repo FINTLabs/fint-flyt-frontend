@@ -72,9 +72,9 @@ describe('Testing integration list', () => {
     });
 
     it('filters, appends the next page and resets the list when the query changes', () => {
-        const active = Array.from({ length: 51 }, (_, index) => ({
+        const active = Array.from({ length: 27 }, (_, index) => ({
             id: index + 100,
-            sourceApplicationId: index < 25 ? 3 : 2,
+            sourceApplicationId: index < 12 ? 3 : 2,
             sourceApplicationIntegrationId: String(index),
             destination: 'fylkesrad',
             state: 'ACTIVE',
@@ -101,7 +101,7 @@ describe('Testing integration list', () => {
 
         prep();
         cy.wait('@integrationPage').then(({ request }) => {
-            expect(request.query).to.deep.equal({ side: '0', antall: '50' });
+            expect(request.query).to.deep.equal({ side: '0', antall: '25' });
         });
 
         cy.get('[data-testid="filters-form-button"]').click();
@@ -120,8 +120,15 @@ describe('Testing integration list', () => {
             expect(params.get('side')).to.equal('0');
         });
 
+        const chips = '[data-testid="active-filters"]';
+        cy.get(chips).within(() => {
+            cy.contains('button', 'Kildeapplikasjon: Digisak').should('be.visible');
+            cy.contains('button', 'Kildeapplikasjon: eGrunnerverv').should('be.visible');
+            cy.contains('button', 'Status: Aktiv').should('be.visible');
+        });
+
         const rows = '#integration-table tbody .navds-table__toggle-expand-button';
-        cy.get(rows).should('have.length', 50);
+        cy.get(rows).should('have.length', 25);
         cy.contains('button', /^Last inn mer$/).click();
         cy.wait('@integrationPage').then(({ request }) => {
             const params = new URL(request.url).searchParams;
@@ -129,9 +136,9 @@ describe('Testing integration list', () => {
             expect(params.get('state')).to.equal('ACTIVE');
             expect(params.get('side')).to.equal('1');
         });
-        cy.get(rows).should('have.length', 51);
+        cy.get(rows).should('have.length', 27);
         cy.get(rows).first().closest('tr').find('td').eq(1).should('have.text', '100');
-        cy.get(rows).last().closest('tr').find('td').eq(1).should('have.text', '150');
+        cy.get(rows).last().closest('tr').find('td').eq(1).should('have.text', '126');
         cy.contains('button', /^Last inn mer$/).should('not.exist');
 
         cy.contains('#integration-table th button', /^Id$/).click();
@@ -140,25 +147,28 @@ describe('Testing integration list', () => {
             sorteringFelt: 'id',
             sorteringRetning: 'ASC',
         });
-        cy.get(rows).should('have.length', 50);
+        cy.get(rows).should('have.length', 25);
 
-        cy.get('[data-testid="filters-form-button"]').click();
-        cy.get('[data-testid="source-application-filter"]').click();
-        cy.contains('[data-testid="filters-form"] button', /^Digisak$/).click();
-        cy.get('[data-testid="filters-submit"]').click();
+        cy.contains(`${chips} button`, 'Kildeapplikasjon: Digisak').click();
         cy.wait('@integrationPage').its('request.query').should('include', {
             side: '0',
             sourceApplicationIds: '2',
             state: 'ACTIVE',
         });
-        cy.get(rows).should('have.length', 26);
+        cy.get(rows).should('have.length', 15);
 
-        cy.get('[data-testid="filters-form-button"]').click();
-        cy.contains('button', /^Tilbakestill$/).click();
+        cy.contains(`${chips} button`, 'Status: Aktiv').click();
+        cy.wait('@integrationPage').then(({ request }) => {
+            expect(request.query.sourceApplicationIds).to.equal('2');
+            expect(request.query).not.to.have.property('state');
+        });
+
+        cy.contains(`${chips} button`, /^Fjern alle$/).click();
+        cy.get(chips).should('not.exist');
         cy.wait('@integrationPage').then(({ request }) => {
             expect(request.query).to.deep.equal({
                 side: '0',
-                antall: '50',
+                antall: '25',
                 sorteringFelt: 'id',
                 sorteringRetning: 'ASC',
             });

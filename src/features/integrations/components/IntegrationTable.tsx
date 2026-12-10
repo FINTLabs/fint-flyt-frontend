@@ -48,7 +48,7 @@ function IntegrationTable({ id }: { id: string }) {
 
     const [query, setQuery] = useState<IntegrationQuery>({
         page: 0,
-        size: 50,
+        size: 25,
         filters: EMPTY_INTEGRATION_FILTERS,
     });
     const [integrations, setIntegrations] = useState(EMPTY_LIST);

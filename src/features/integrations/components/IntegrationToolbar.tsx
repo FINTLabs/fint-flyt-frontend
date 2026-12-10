@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 
 import { PlusIcon } from '../../../shared/components/icons';
+import { ActiveFilterChip, ActiveFilters } from '../../../shared/components/table/ActiveFilters';
 import { FilterDropdownMenu } from '../../../shared/components/table/FilterDropdownMenu';
 import { TableToolbar } from '../../../shared/components/table/TableToolbar';
 import { ISelect } from '../../../shared/types/Select';
@@ -28,21 +29,46 @@ export function IntegrationToolbar({ sourceApplicationOptions, filters, onApply 
     const { t } = useTranslation('translations', { keyPrefix: 'pages.integrations' });
     const [draft, setDraft] = useState(filters);
 
+    function applyFilters(next: IntegrationFilters) {
+        setDraft(next);
+        onApply(next);
+    }
+
+    const clearFilters = () => applyFilters(EMPTY_INTEGRATION_FILTERS);
+    const chips: ActiveFilterChip[] = filters.sourceApplicationIds.map((id) => {
+        const name = sourceApplicationOptions.find((option) => option.value === id)?.label ?? id;
+        return {
+            key: `source-application-${id}`,
+            label: `${t('table.column.sourceApplicationId')}: ${name}`,
+            onRemove: () =>
+                applyFilters({
+                    ...filters,
+                    sourceApplicationIds: filters.sourceApplicationIds.filter(
+                        (value) => value !== id
+                    ),
+                }),
+        };
+    });
+
+    if (filters.state) {
+        const status = t(filters.state === 'ACTIVE' ? 'filter.active' : 'filter.deactivated');
+        chips.push({
+            key: 'status',
+            label: `${t('table.column.state')}: ${status}`,
+            onRemove: () => applyFilters({ ...filters, state: '' }),
+        });
+    }
+
     return (
         <TableToolbar
             start={
                 <FilterDropdownMenu
                     defaultActiveId="source-application"
-                    numberOfActiveFilters={
-                        filters.sourceApplicationIds.length + Number(!!filters.state)
-                    }
+                    numberOfActiveFilters={chips.length}
                     triggerLabel={t('filter.trigger')}
                     clearLabel={t('filter.reset')}
                     searchLabel={t('filter.apply')}
-                    onClear={() => {
-                        setDraft(EMPTY_INTEGRATION_FILTERS);
-                        onApply(EMPTY_INTEGRATION_FILTERS);
-                    }}
+                    onClear={clearFilters}
                     onSave={() => onApply(draft)}
                     sections={[
                         {
@@ -90,6 +116,16 @@ export function IntegrationToolbar({ sourceApplicationOptions, filters, onApply 
                         },
                     ]}
                 />
+            }
+            footer={
+                chips.length > 0 && (
+                    <ActiveFilters
+                        chips={chips}
+                        emptyLabel=""
+                        removeAllLabel={t('filter.removeAll')}
+                        onClearAll={clearFilters}
+                    />
+                )
             }
             end={
                 <HStack gap="2" align="center">

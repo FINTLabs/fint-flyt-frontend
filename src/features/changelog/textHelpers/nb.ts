@@ -5,6 +5,15 @@ export const ABOUT_VERSIONS =
 
 export const VERSION_DATA: VersionEntry[] = [
     {
+        heading: 'Desember 2026',
+        updates: [
+            {
+                title: 'Oppdatert integrasjonsoversikt.',
+                text: 'Du kan nå filtrere på én eller flere kildeapplikasjoner og på status. Du kan fjerne filtrene enkeltvis eller samlet rett over tabellen. Aktive integrasjoner vises først. Innenfor hver status sorteres listen alfabetisk etter kildeapplikasjon og integrasjonsnavn. Oversikten viser 25 integrasjoner som standard. Velg «Last inn mer» for å se flere treff.',
+            },
+        ],
+    },
+    {
         heading: 'November 2026',
         updates: [
             {

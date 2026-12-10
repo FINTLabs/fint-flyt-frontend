@@ -157,6 +157,7 @@
                 "active": "Active",
                 "deactivated": "Deactivated",
                 "reset": "Reset",
+                "removeAll": "Remove all",
                 "apply": "Search",
                 "loadMore": "Load more"
             },
