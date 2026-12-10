@@ -1,4 +1,4 @@
-import { Button, HStack, Select, UNSAFE_Combobox } from '@navikt/ds-react';
+import { Button, Checkbox, CheckboxGroup, HStack, Select, VStack } from '@navikt/ds-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
@@ -63,6 +63,7 @@ export function IntegrationToolbar({ sourceApplicationOptions, filters, onApply 
         <TableToolbar
             start={
                 <FilterDropdownMenu
+                    className="integration-filter-menu"
                     defaultActiveId="source-application"
                     numberOfActiveFilters={chips.length}
                     triggerLabel={t('filter.trigger')}
@@ -75,25 +76,29 @@ export function IntegrationToolbar({ sourceApplicationOptions, filters, onApply 
                             id: 'source-application',
                             label: t('table.column.sourceApplicationId'),
                             content: (
-                                <UNSAFE_Combobox
-                                    label={t('filter.sourceApplication')}
+                                <CheckboxGroup
+                                    legend={t('filter.sourceApplication')}
                                     size="small"
-                                    options={sourceApplicationOptions}
-                                    isMultiSelect
-                                    selectedOptions={sourceApplicationOptions.filter((option) =>
-                                        draft.sourceApplicationIds.includes(option.value)
-                                    )}
-                                    onToggleSelected={(id, isSelected) =>
+                                    value={draft.sourceApplicationIds}
+                                    onChange={(sourceApplicationIds: string[]) =>
                                         setDraft((current) => ({
                                             ...current,
-                                            sourceApplicationIds: isSelected
-                                                ? [...current.sourceApplicationIds, id]
-                                                : current.sourceApplicationIds.filter(
-                                                      (value) => value !== id
-                                                  ),
+                                            sourceApplicationIds,
                                         }))
                                     }
-                                />
+                                >
+                                    <VStack
+                                        gap="1"
+                                        className="integration-source-application-options"
+                                        data-testid="source-application-options"
+                                    >
+                                        {sourceApplicationOptions.map(({ value, label }) => (
+                                            <Checkbox key={value} value={value}>
+                                                {label}
+                                            </Checkbox>
+                                        ))}
+                                    </VStack>
+                                </CheckboxGroup>
                             ),
                         },
                         {

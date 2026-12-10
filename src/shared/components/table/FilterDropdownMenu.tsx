@@ -10,6 +10,7 @@ export type FilterDropdownSection = {
 };
 
 type Props = {
+    className?: string;
     sections: FilterDropdownSection[];
     defaultActiveId: string;
     numberOfActiveFilters: number;
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export function FilterDropdownMenu({
+    className,
     sections,
     defaultActiveId,
     numberOfActiveFilters,
@@ -56,7 +58,10 @@ export function FilterDropdownMenu({
                     </HStack>
                 </Button>
             </ActionMenu.Trigger>
-            <ActionMenu.Content className="filter-toolbar-menu-content" data-testid="filters-form">
+            <ActionMenu.Content
+                className={['filter-toolbar-menu-content', className].filter(Boolean).join(' ')}
+                data-testid="filters-form"
+            >
                 <form
                     onSubmit={(event) => {
                         event.preventDefault();

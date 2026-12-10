@@ -105,10 +105,8 @@ describe('Testing integration list', () => {
         });
 
         cy.get('[data-testid="filters-form-button"]').click();
-        cy.get('[role="combobox"]').click();
-        cy.contains('[role="option"]', 'Digisak').click();
-        cy.get('[role="combobox"]').type('eGrunnerverv');
-        cy.contains('[role="option"]', 'eGrunnerverv').click();
+        cy.get('[data-testid="source-application-options"] input[value="3"]').check();
+        cy.get('[data-testid="source-application-options"] input[value="2"]').check();
         cy.get('[data-testid="status-filter"]').click();
         cy.get('[data-testid="filters-form"] select').select('ACTIVE');
         cy.get('[data-testid="filters-submit"]').click();
@@ -173,6 +171,56 @@ describe('Testing integration list', () => {
                 sorteringRetning: 'ASC',
             });
         });
+    });
+
+    it('keeps the filter actions visible at a narrow viewport while the source list scrolls', () => {
+        cy.viewport(390, 560);
+        const applications = Array.from({ length: 20 }, (_, index) => ({
+            id: index + 1,
+            displayName: `Kildeapplikasjon ${index + 1}`,
+            available: true,
+        }));
+
+        cy.intercept('GET', '**/authorization/sourceapplications', applications);
+        cy.fixture('me.json').then((user) => {
+            cy.intercept('GET', '**/authorization/me', {
+                ...user,
+                sourceApplicationIds: applications.map(({ id }) => id),
+            });
+        });
+
+        prep();
+        cy.get('[data-testid="filters-form-button"]').click();
+
+        const options = '[data-testid="source-application-options"]';
+        cy.get(options).should(($options) => {
+            expect($options[0].scrollHeight).to.be.greaterThan($options[0].clientHeight);
+        });
+        cy.get(options).scrollTo('bottom');
+        cy.get(`${options} input[value="20"]`).check();
+
+        cy.get('[data-testid="filters-form"]').within(() => {
+            for (const label of ['Søk', 'Tilbakestill']) {
+                cy.contains('button', label).should(($button) => {
+                    const button = $button[0];
+                    const { left, right, top, bottom } = button.getBoundingClientRect();
+                    const elementAtCenter = button.ownerDocument.elementFromPoint(
+                        (left + right) / 2,
+                        (top + bottom) / 2
+                    );
+                    expect(button.contains(elementAtCenter), label).to.be.true;
+                });
+            }
+            cy.contains('button', /^Søk$/).click();
+        });
+
+        cy.contains(
+            '[data-testid="active-filters"] button',
+            'Kildeapplikasjon: Kildeapplikasjon 20'
+        ).should('be.visible');
+        cy.get('[data-testid="filters-form-button"]').click();
+        cy.contains('[data-testid="filters-form"] button', /^Tilbakestill$/).click();
+        cy.get('[data-testid="active-filters"]').should('not.exist');
     });
 
     it('should open panel', () => {
