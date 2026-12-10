@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -132,7 +133,7 @@ export default function ActiveFilters() {
 function getTimeOffsetLabel(
     timeOffSetHours: string | null,
     timeOffsetMinutes: string | null,
-    t: (key: string, options?: Record<string, string>) => string
+    t: TFunction<'translations', 'pages.instances.filter.activeFilters'>
 ): string | null {
     const hasHours = !!timeOffSetHours?.trim();
     const hasMinutes = !!timeOffsetMinutes?.trim();
@@ -155,7 +156,7 @@ function getTimeOffsetLabel(
 function getTimeRangeLabel(
     from: Date | null,
     to: Date | null,
-    t: (key: string, options?: Record<string, string>) => string
+    t: TFunction<'translations', 'pages.instances.filter.activeFilters'>
 ): string | null {
     const safeFrom = from ? new Date(from) : null;
     const safeTo = to ? new Date(to) : null;

@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -144,7 +145,7 @@ function getTimeRangeLabel(
     from: Date | null,
     to: Date | null,
     prefix: string,
-    t: (key: string, options?: Record<string, string>) => string
+    t: TFunction<'translations', 'pages.valueConverting.toolbar'>
 ): string | null {
     const safeFrom = from ? new Date(from) : null;
     const safeTo = to ? new Date(to) : null;
