@@ -91,6 +91,34 @@ describe('configuration save error', () => {
         expect(await renderError(problemDetail)).toBe(expected);
     });
 
+    test('ProblemDetail with errors as field and message shows the same validation errors', async () => {
+        const response = new Response(
+            JSON.stringify({
+                type: 'about:blank',
+                title: 'Unprocessable Content',
+                status: 422,
+                detail: validationMessage,
+                instance: '/api/intern/konfigurasjoner',
+                errors: validationErrors.map((e) => {
+                    const containsIndex = e.indexOf(' contains ');
+                    return {
+                        field: e.substring(0, containsIndex),
+                        message: e.substring(containsIndex + 1),
+                    };
+                }),
+            }),
+            { status: 422, headers: { 'content-type': 'application/problem+json' } }
+        );
+        const error = createApiError(
+            response,
+            await parseResponse(response),
+            '/api/intern/konfigurasjoner'
+        );
+
+        expect(error.errors).toEqual(validationErrors);
+        expect(render(error.message, error.errors)).toBe(render(validationMessage));
+    });
+
     test('ProblemDetail without errors falls back to parsing detail', async () => {
         const problemDetail = new Response(
             JSON.stringify({ status: 422, detail: validationMessage }),
