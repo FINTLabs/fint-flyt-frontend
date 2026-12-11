@@ -14,6 +14,7 @@ type SnackbarProps = {
     open: boolean;
     title: string;
     content?: string;
+    errors?: string[];
 };
 
 const AlertMessage: React.FunctionComponent<SnackbarProps> = ({
@@ -24,6 +25,7 @@ const AlertMessage: React.FunctionComponent<SnackbarProps> = ({
     open,
     title,
     content,
+    errors,
 }: SnackbarProps) => {
     const timeoutRef = useRef<NodeJS.Timeout | string | number | undefined>(undefined);
     useEffect(() => {
@@ -53,7 +55,7 @@ const AlertMessage: React.FunctionComponent<SnackbarProps> = ({
                 {content && (
                     <LocalAlert.Content>
                         {status === 'error' ? (
-                            <ValidationErrorContent message={content} />
+                            <ValidationErrorContent message={content} errors={errors} />
                         ) : (
                             content
                         )}
@@ -67,25 +69,23 @@ const AlertMessage: React.FunctionComponent<SnackbarProps> = ({
 
 export default AlertMessage;
 
-function ValidationErrorContent({ message }: { message: string }) {
-    if (!message.includes('Validation errors') && !message.includes('Validation error')) {
+export function ValidationErrorContent({
+    message,
+    errors,
+}: {
+    message: string;
+    errors?: string[];
+}) {
+    const validationErrors = errors?.length ? errors : parseValidationErrors(message);
+    if (!validationErrors) {
         return message;
     }
-
-    const match = message.match(/\[(.*)\]/s);
-    if (!match) {
-        return message;
-    }
-
-    const rawList = match[1];
-
-    const errors = rawList.split(/',\s*'/).map((e) => e.replace(/^'/, '').replace(/'$/, ''));
 
     return (
         <div>
             <strong>Validation errors:</strong>
             <ul className={styles.validationErrorList}>
-                {errors.map((error, index) => (
+                {validationErrors.map((error, index) => (
                     <li key={index}>
                         <ValidationErrorItem error={error} />
                     </li>
@@ -93,6 +93,23 @@ function ValidationErrorContent({ message }: { message: string }) {
             </ul>
         </div>
     );
+}
+
+// Fallback for ApiErrorResponse, where the errors are only in the message text:
+// "Validation errors: ['path message', 'path message']"
+function parseValidationErrors(message: string): string[] | undefined {
+    if (!message.includes('Validation errors') && !message.includes('Validation error')) {
+        return undefined;
+    }
+
+    const match = message.match(/\[(.*)\]/s);
+    if (!match) {
+        return undefined;
+    }
+
+    const rawList = match[1];
+
+    return rawList.split(/',\s*'/).map((e) => e.replace(/^'/, '').replace(/'$/, ''));
 }
 
 function ValidationErrorItem({ error }: { error: string }) {
