@@ -1,7 +1,7 @@
 import { Checkbox, CheckboxGroup } from '@navikt/ds-react';
 import * as React from 'react';
 import { ChangeEvent, forwardRef, useContext } from 'react';
-import { Noop } from 'react-hook-form/dist/types';
+import type { Noop } from 'react-hook-form';
 
 import { ConfigurationContext } from '../context/ConfigurationContext';
 import DisplayNameWithHelpText from '../../../shared/components/inputs/DisplayNameWithHelpText';

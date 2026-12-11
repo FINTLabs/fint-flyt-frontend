@@ -2,8 +2,7 @@ import { ErrorMessage, Label } from '@navikt/ds-react';
 import * as React from 'react';
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import { useDrop } from 'react-dnd';
-import { ControllerFieldState } from 'react-hook-form';
-import { Noop } from 'react-hook-form/dist/types';
+import { ControllerFieldState, Noop } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { ValueType } from '../../../../types/Metadata/IntegrationMetadata';

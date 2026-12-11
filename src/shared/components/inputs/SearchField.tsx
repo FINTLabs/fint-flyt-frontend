@@ -1,8 +1,7 @@
 import { UNSAFE_Combobox } from '@navikt/ds-react';
 import * as React from 'react';
 import { forwardRef, useMemo } from 'react';
-import { ControllerFieldState } from 'react-hook-form';
-import { Noop } from 'react-hook-form/dist/types';
+import { ControllerFieldState, Noop } from 'react-hook-form';
 
 import { ISelectable } from '../../../features/configuration/types/Selectable';
 import DisplayNameWithHelpText from './DisplayNameWithHelpText';
