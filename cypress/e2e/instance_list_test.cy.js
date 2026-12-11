@@ -224,6 +224,25 @@ describe('Testing instance list', () => {
         cy.get('#retryButton').click();
 
         cy.wait('@postRetry').its('response.statusCode').should('be.oneOf', [200])
+        cy.contains('Kunne ikke starte ny kjøring av instansen').should('not.exist');
+    });
+
+    it('should show error message when retry fails', () => {
+        cy.intercept('POST', '**/handlinger/instanser/*/prov-igjen', {
+            statusCode: 500,
+            headers: { 'content-type': 'application/problem+json' },
+            body: { type: 'about:blank', title: 'Internal Server Error', status: 500 },
+        }).as('postRetryError');
+        prep();
+
+        cy.viewport(3000, 2000);
+        cy.get('#3-action-toggle > button').click();
+        cy.get('#retryButton').click();
+
+        cy.wait('@postRetryError');
+        cy.contains('Kunne ikke starte ny kjøring av instansen. Prøv igjen senere.').should(
+            'be.visible'
+        );
     });
 
     it('should show the filters form in modal when the Filters button is clicked', () => {

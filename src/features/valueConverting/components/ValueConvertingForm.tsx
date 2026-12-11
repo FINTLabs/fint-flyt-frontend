@@ -6,6 +6,7 @@ import { Link as RouterLink } from 'react-router';
 
 import useIntegrationConfigurationRepository from '../../../shared/api/useIntegrationConfigurationRepository';
 import useResourceRepository from '../../../shared/api/useResourceRepository';
+import { ProblemDetail } from '../../../shared/api/utils/apiErrorUtils';
 import DisplayNameWithHelpText from '../../../shared/components/inputs/DisplayNameWithHelpText';
 import FieldArray from '../../../shared/components/inputs/FieldArray';
 import styles from '../../../shared/components/inputs/formStyles.module.css';
@@ -176,19 +177,14 @@ export const ValueConvertingForm: React.FunctionComponent<Props> = (props: Props
                         message: props.isEdit ? t('updateSuccessfully') : t('saved'),
                     });
                 })
-                .catch(function (error) {
-                    if (error.response?.status) {
-                        props.onAlert({
-                            severity: 'error',
-                            message:
-                                (props.isEdit ? t('updateError') : t('saveError')) +
-                                (error.response.data.message
-                                    ? error.response.data.message
-                                    : t('genericError')) +
-                                ', status: ' +
-                                error.response.status,
-                        });
-                    }
+                .catch(function (error: ProblemDetail) {
+                    props.onAlert({
+                        severity: 'error',
+                        message:
+                            (props.isEdit ? t('updateError') : t('saveError')) +
+                            (error.message ? error.message : t('genericError')) +
+                            (error.status ? ', status: ' + error.status : ''),
+                    });
                 });
         } else {
             props.onAlert({

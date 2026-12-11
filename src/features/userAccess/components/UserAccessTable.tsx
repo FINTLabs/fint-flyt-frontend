@@ -88,6 +88,7 @@ const UserAccessTable: React.FC<Props> = ({ editMode, setEditMode, onUsersLoaded
             })
             .catch((e) => {
                 console.log('error updating data, ', e);
+                onError({ message: t('saveError') });
             });
     };
 

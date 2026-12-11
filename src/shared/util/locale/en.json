@@ -34,7 +34,8 @@
                 }
             },
             "numberPerPage": "Show per page",
-            "errorMessage": "There was an error fetching data, try again later."
+            "errorMessage": "There was an error fetching data, try again later.",
+            "saveError": "Could not save the user access. Try again."
         },
         "dashboard": {
             "header": "Dashboard",
@@ -123,7 +124,8 @@
                 "cancel": "Cancel"
             },
             "alert": {
-                "missingMetadata": "Can't find metadata for integration"
+                "missingMetadata": "Can't find metadata for integration",
+                "createError": "Could not create the integration"
             },
             "labels": {
                 "selectSourceApplication": "Select source application",
@@ -233,6 +235,7 @@
             "numberPerPage": "Show per page",
             "customStatus": "Manually override status",
             "retry": "Try again",
+            "retryError": "Could not retry the instance. Try again later.",
             "dialog": {
                 "cancel": "Cancel",
                 "confirm": "Save",
