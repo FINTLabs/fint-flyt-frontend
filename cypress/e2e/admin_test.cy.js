@@ -62,17 +62,22 @@ describe("Testing useraccess page", () => {
 			statusCode: 500,
 			headers: { 'content-type': 'application/problem+json' },
 			body: { type: 'about:blank', title: 'Internal Server Error', status: 500 },
+			delay: 1000,
 		}).as('postUsersPermissionsError')
 		prep();
 		cy.get('#edit-toggle-btn').click()
 		cy.get('#check-row-0-cell-1').click()
 		cy.get('#form-save-btn').click()
+		cy.get('#form-save-btn').should('be.disabled')
+		cy.get('#form-cancel-btn').should('be.disabled')
+		cy.get('#check-row-0-cell-2').should('be.disabled')
 		cy.wait('@postUsersPermissionsError')
 		cy.contains('Kunne ikke lagre brukertilgangene. Prøv igjen.').should('be.visible')
 		cy.get('#check-row-0-cell-1').should("not.be.disabled").should("not.be.checked")
-		cy.get('#form-save-btn').should('be.visible')
+		cy.get('#form-save-btn').should('be.visible').should('not.be.disabled')
 		cy.get('#form-cancel-btn').click()
 		cy.get('#check-row-0-cell-1').should("be.disabled").should("be.checked")
+		cy.get('@postUsersPermissionsError.all').should('have.length', 1)
 	})
 
 })

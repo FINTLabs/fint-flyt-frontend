@@ -149,6 +149,7 @@ const InstanceTable: React.FunctionComponent = () => {
         InstanceRepository.resendInstance(instanceId)
             .then((response) => {
                 console.log('resend instance', response);
+                onError(undefined);
             })
             .catch((e) => {
                 console.error(e);

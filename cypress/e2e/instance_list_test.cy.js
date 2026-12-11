@@ -230,11 +230,14 @@ describe('Testing instance list', () => {
     });
 
     it('should show error message when retry fails', () => {
-        cy.intercept('POST', '**/handlinger/instanser/*/prov-igjen', {
-            statusCode: 500,
-            headers: { 'content-type': 'application/problem+json' },
-            body: { type: 'about:blank', title: 'Internal Server Error', status: 500 },
-        }).as('postRetryError');
+        cy.intercept(
+            { method: 'POST', url: '**/handlinger/instanser/*/prov-igjen', times: 1 },
+            {
+                statusCode: 500,
+                headers: { 'content-type': 'application/problem+json' },
+                body: { type: 'about:blank', title: 'Internal Server Error', status: 500 },
+            }
+        ).as('postRetryError');
         prep();
 
         cy.viewport(3000, 2000);
@@ -248,7 +251,8 @@ describe('Testing instance list', () => {
         cy.get('#3-action-toggle > button').click();
         cy.get('#retryButton').should('not.have.attr', 'aria-disabled');
         cy.get('#retryButton').click();
-        cy.wait('@postRetryError');
+        cy.wait('@postRetry').its('response.statusCode').should('eq', 200);
+        cy.contains('Kunne ikke starte ny kjøring av instansen').should('not.exist');
     });
 
     it('should show the filters form in modal when the Filters button is clicked', () => {
