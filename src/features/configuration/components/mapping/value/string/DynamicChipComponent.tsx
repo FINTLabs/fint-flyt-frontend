@@ -326,7 +326,7 @@ const DynamicChipComponent: React.FunctionComponent<Props> = forwardRef<HTMLDivE
                 className={`${formStyles.inputFullWidth} ${formStyles.input}`}
             >
                 <div
-                    className={`navds-form-field navds-form-field--small${hasError ? ' navds-form-field--error' : ''}`}
+                    className={`aksel-form-field aksel-form-field--small${hasError ? ' aksel-form-field--error' : ''}`}
                 >
                     {props.displayName ? (
                         <Label htmlFor={absoluteKey} size="small">

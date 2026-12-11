@@ -14,7 +14,7 @@ export const SearchButton: React.FunctionComponent<SearchButtonProps> = ({
     return (
         <Button
             size="xsmall"
-            style={{ borderRadius: 'var(--a-border-radius-full)', marginBlockEnd: '0.5rem' }}
+            style={{ borderRadius: 'var(--ax-radius-full)', marginBlockEnd: '0.5rem' }}
             onClick={onClick}
             type={'button'}
             icon={<MagnifyingGlassIcon />}

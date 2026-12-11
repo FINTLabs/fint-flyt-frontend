@@ -27,15 +27,15 @@ const Changelog: React.FC = () => {
     return (
         <Box
             id={'version-information'}
-            background={'surface-default'}
-            maxWidth={'var(--a-breakpoint-lg)'}
+            background={"default"}
+            maxWidth={'var(--ax-breakpoint-lg)'}
         >
-            <VStack gap="16">
+            <VStack gap="space-64">
                 <BodyLong>{getAboutByLanguage(i18n.language)}</BodyLong>
 
-                <VStack gap="8">
+                <VStack gap="space-32">
                     {getVersionDataByLanguage(i18n.language).map((value, i) => (
-                        <VStack key={i} gap="0">
+                        <VStack key={i} gap="space-0">
                             <Heading level="2" size="small" spacing={false}>
                                 {value.heading}
                             </Heading>

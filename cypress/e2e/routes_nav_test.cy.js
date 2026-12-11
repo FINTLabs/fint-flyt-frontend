@@ -37,7 +37,8 @@ describe('Testing Appbar', () => {
         cy.wrap(allPages).each((page) => {
             cy.get(`[data-testid="appbar-link-${page.linkName}"]`)
                 .should('exist')
-                .and('have.text', page.displayName);
+                .and('have.text', page.displayName)
+                .and('have.css', 'color', 'rgb(0, 0, 0)');
         });
     });
 });

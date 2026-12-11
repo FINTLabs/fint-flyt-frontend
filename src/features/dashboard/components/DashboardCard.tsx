@@ -21,10 +21,10 @@ const DashboardCard: React.FunctionComponent<Props> = (props: Props) => {
         <Box
             id={props.id}
             as="div"
-            background="surface-default"
-            borderRadius="large"
+            background="default"
+            borderRadius="8"
             borderWidth="1"
-            borderColor="border-subtle"
+            borderColor="neutral-subtle"
             style={{
                 justifyContent: 'center',
                 textAlign: 'center',
@@ -32,7 +32,7 @@ const DashboardCard: React.FunctionComponent<Props> = (props: Props) => {
                 width: '100%',
             }}
         >
-            <VStack gap={'2'} justify={'space-between'} height={'100%'}>
+            <VStack gap="space-8" justify={'space-between'} height={'100%'}>
                 <VStack height={'100%'} justify={'center'} align={'center'}>
                     {integrations ? (
                         <Heading
@@ -43,7 +43,7 @@ const DashboardCard: React.FunctionComponent<Props> = (props: Props) => {
                             {props.value ?? 0}
                         </Heading>
                     ) : (
-                        <Box paddingBlock={'1'}>
+                        <Box paddingBlock="space-4">
                             <Loader size="large" title="Venter..." transparent />
                         </Box>
                     )}
@@ -54,10 +54,10 @@ const DashboardCard: React.FunctionComponent<Props> = (props: Props) => {
                 {props.link && (
                     <Box
                         className="dashboard-card-link"
-                        borderRadius={'0 0 large large'}
+                        borderRadius={"0 0 8 8"}
                         as={RouterLink}
                         to={props.link.href}
-                        paddingInline={'4'}
+                        paddingInline="space-16"
                     >
                         <HStack
                             justify="center"
@@ -66,7 +66,7 @@ const DashboardCard: React.FunctionComponent<Props> = (props: Props) => {
                             width="100%"
                             style={{ position: 'relative' }}
                             wrap={false}
-                            gap={'4'}
+                            gap="space-16"
                         >
                             <BodyShort id={`${props.id}-btn`}>{props.link.name}</BodyShort>
                             <ArrowRightIcon className="arrow-icon" />

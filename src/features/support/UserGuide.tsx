@@ -14,14 +14,14 @@ const UserGuide: React.FC = () => {
     const { i18n } = useTranslation();
 
     return (
-        <VStack gap={'6'}>
+        <VStack gap="space-24">
             <Box
-                background={'surface-default'}
-                padding="6"
-                paddingBlock={'8 4'}
-                borderRadius={'large'}
+                background={"default"}
+                padding="space-24"
+                paddingBlock="space-32 space-16"
+                borderRadius={"8"}
                 borderWidth="2"
-                borderColor={'border-subtle'}
+                borderColor={"neutral-subtle"}
             >
                 <Label>{t('userGuide')}</Label>
                 <List as="ul" id={'guide-list'}>

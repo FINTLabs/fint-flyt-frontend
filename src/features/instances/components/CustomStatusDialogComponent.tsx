@@ -94,7 +94,7 @@ const CustomStatusDialogComponent = ({ row, onClose, onSaved }: Props) => {
             onClose={onClose}
         >
             <Modal.Body>
-                <VStack gap="4">
+                <VStack gap="space-16">
                     <InlineMessage status="warning">{t('dialog.warning')}</InlineMessage>
 
                     <Select

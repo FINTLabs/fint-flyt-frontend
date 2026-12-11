@@ -41,7 +41,7 @@ export default function StatusFilter() {
                 <Tabs.Tab value="event" label={t('statusCard.tabs.event')} />
             </Tabs.List>
             <Tabs.Panel value="status">
-                <HStack padding={'4'}>
+                <HStack padding="space-16">
                     <CheckboxGroup
                         hideLegend
                         legend={t('statusCard.tabs.status')}
@@ -63,7 +63,7 @@ export default function StatusFilter() {
                 </HStack>
             </Tabs.Panel>
             <Tabs.Panel value="event">
-                <HStack padding={'4'}>
+                <HStack padding="space-16">
                     <UNSAFE_Combobox
                         allowNewValues
                         size={'small'}

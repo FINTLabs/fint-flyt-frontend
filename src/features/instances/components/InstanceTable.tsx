@@ -327,7 +327,7 @@ const InstanceTable: React.FunctionComponent = () => {
                                         {format(value.latestUpdate, 'dd/MM/yy HH:mm')}
                                     </Table.DataCell>
                                     <Table.DataCell>
-                                        <HStack align="center" gap="1" wrap={false}>
+                                        <HStack align="center" gap="space-4" wrap={false}>
                                             <InstanceStatusWithTooltip status={value.status} />
                                             {value.comment && (
                                                 <Button
@@ -363,7 +363,7 @@ const InstanceTable: React.FunctionComponent = () => {
                 </Table.Body>
             </Table>
             {!loading && summaryList?.length === 0 && (
-                <Box paddingBlock={'8'}>
+                <Box paddingBlock="space-32">
                     <Alert variant="info">{t('filter.alerts.noResults')}</Alert>
                 </Box>
             )}

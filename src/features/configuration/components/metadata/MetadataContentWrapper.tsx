@@ -24,14 +24,14 @@ const MetadataContentWrapper: React.FC<Props> = ({ id, title, description, child
                 </ExpansionCard.Title>
                 {description && (
                     <ExpansionCard.Description>
-                        <HStack align={'center'} gap={'2'}>
+                        <HStack align={'center'} gap="space-8">
                             {description}
                         </HStack>
                     </ExpansionCard.Description>
                 )}
             </ExpansionCard.Header>
             <ExpansionCard.Content>
-                <VStack gap={'1'}>{children}</VStack>
+                <VStack gap="space-4">{children}</VStack>
             </ExpansionCard.Content>
         </ExpansionCard>
     );

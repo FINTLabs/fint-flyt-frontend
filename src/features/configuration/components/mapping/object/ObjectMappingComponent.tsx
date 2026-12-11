@@ -78,7 +78,7 @@ const ObjectMappingComponent: React.FunctionComponent<Props> = (props: Props) =>
         );
 
     return (
-        <VStack gap={'4'}>
+        <VStack gap="space-16">
             {[
                 ...(props.template.valueTemplates ?? [])
                     .filter((template: IElementTemplate<IValueTemplate>) => {

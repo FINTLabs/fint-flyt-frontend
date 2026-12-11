@@ -236,7 +236,7 @@ describe('Testing instance list', () => {
         cy.get('[data-testid="filters-form"]').should('be.visible');
     });
 
-    it('should open filter menu and ann selected filters to toolbar', () => {
+    it('should open the filter menu and select a status', () => {
         prep();
 
         cy.get('[data-testid="active-filters"]').should('have.text', 'Ingen aktive filtre');
@@ -255,8 +255,11 @@ describe('Testing instance list', () => {
 
         cy.get('[data-testid="status-filter"]').should('exist');
         cy.get('[data-testid="status-filter"]').click();
-        cy.get('[data-testid="status-options"] > .navds-checkboxes').children().should('have.length', 4);
-        cy.get('[data-testid="status-option-1"]').click();
+        cy.get('[data-testid="status-options"]').within(() => {
+            cy.get('input[type="checkbox"]').should('have.length', 4);
+            cy.contains('label', /^Overført$/).click();
+            cy.get('input[type="checkbox"]:checked').should('have.value', 'TRANSFERRED');
+        });
 
         cy.get('[data-testid="advanced-filter"]').should('exist');
         cy.get('[data-testid="advanced-filter"]').click();
@@ -271,7 +274,7 @@ describe('Testing instance list', () => {
 
         cy.get('[data-testid="filters-form-button"]').click();
         cy.get('[data-testid="status-filter"]').click();
-        cy.get('[data-testid="status-option-1"]').click();
+        cy.contains('[data-testid="status-options"] label', /^Overført$/).click();
         cy.get('[data-testid="filters-submit"]').click();
 
         cy.wait('@newSummariesWithFilter').then((interception) => {

@@ -10,7 +10,7 @@ const PageHeader: FC<PageHeaderProps> = ({
     helperText = '',
 }: PageHeaderProps) => {
     return (
-        <HStack align={'center'} gap={'2'}>
+        <HStack align={'center'} gap="space-8">
             <Heading size={'large'}>{title}</Heading>
             {helperText && (
                 <HelpText placement="bottom">

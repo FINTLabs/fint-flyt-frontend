@@ -28,7 +28,7 @@ export function LoadMoreControls({
     isLoading,
 }: LoadMoreControlsProps) {
     return (
-        <HStack justify="center" gap="10" data-testid="load-more-pagination">
+        <HStack justify="center" gap="space-40" data-testid="load-more-pagination">
             <CustomSelect
                 options={options}
                 onChange={(value) => onSizeChange(Number(value))}
@@ -121,7 +121,7 @@ const LoadMorePagination: FunctionComponent<Props> = ({ hide, onFetchMore }) => 
     if (hide) return null;
 
     return (
-        <Box marginBlock="4 0">
+        <Box marginBlock="space-16 space-0">
             <LoadMoreControls
                 size={numberOfRows}
                 options={selectOptions}

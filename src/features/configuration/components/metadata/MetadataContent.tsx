@@ -21,7 +21,7 @@ const MetadataContent: React.FunctionComponent<Props> = ({
     keyToReferenceFunction,
 }: Props) => {
     return (
-        <VStack gap={'1'} id={'metadata-content'}>
+        <VStack gap="space-4" id={'metadata-content'}>
             {content.instanceValueMetadata.map((valueMetadata: IInstanceValueMetadata) => {
                 const reference: string = keyToReferenceFunction(valueMetadata.key);
                 return (

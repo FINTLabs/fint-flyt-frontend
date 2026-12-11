@@ -23,7 +23,7 @@ export function ValueConvertingToolbar({ onNewConverting }: Props) {
                 </>
             }
             end={
-                <HStack gap="2" align="center">
+                <HStack gap="space-8" align="center">
                     <Button
                         id="new-button"
                         size="small"

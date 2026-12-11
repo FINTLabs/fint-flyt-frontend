@@ -32,26 +32,26 @@ const errorEvents = new Set([
 ]);
 
 const ErrorIcon = ({ text }: IconProps) => (
-    <XMarkOctagonFillIcon color="var(--a-icon-danger)" title={text} fontSize="1.5rem" />
+    <XMarkOctagonFillIcon color="var(--ax-text-danger-subtle)" title={text} fontSize="1.5rem" />
 );
 
 const SuccessIcon = ({ text }: IconProps) => (
-    <CheckmarkCircleFillIcon color="var(--a-icon-success)" title={text} fontSize="1.5rem" />
+    <CheckmarkCircleFillIcon color="var(--ax-text-success-subtle)" title={text} fontSize="1.5rem" />
 );
 
 const InfoIcon = ({ text }: IconProps) => (
-    <InformationSquareFillIcon title={text} fontSize="1.5rem" color="var(--a-icon-info)" />
+    <InformationSquareFillIcon title={text} fontSize="1.5rem" color="var(--ax-text-info-subtle)" />
 );
 
 const CancelIcon = ({ text }: IconProps) => (
-    <MinusCircleIcon title={text} fontSize="1.5rem" color="var(--a-icon-subtle)" />
+    <MinusCircleIcon title={text} fontSize="1.5rem" color="var(--ax-text-neutral-subtle)" />
 );
 
 const ManuallyProcessedIcon = ({ text, success }: IconProps & { success: boolean }) => (
     <PersonPencilFillIcon
         title={text}
         fontSize="1.5rem"
-        color={success ? 'var(--a-icon-success)' : 'var(--a-icon-subtle)'}
+        color={success ? 'var(--ax-text-success-subtle)' : 'var(--ax-text-neutral-subtle)'}
     />
 );
 
@@ -99,7 +99,7 @@ const InstanceEventStatusWithText = ({ event, onShowError }: InstanceEventStatus
     }, [event]);
 
     return (
-        <HStack align={'center'} gap={'2'} wrap={false}>
+        <HStack align={'center'} gap="space-8" wrap={false}>
             <StatusIcon status={eventIconType} text={eventText} />
             <BodyShort>
                 {eventText}.

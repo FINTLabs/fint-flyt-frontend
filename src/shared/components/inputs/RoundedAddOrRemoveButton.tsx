@@ -17,7 +17,7 @@ export const RoundedAddOrRemoveButton: React.FunctionComponent<{
             onClick={onClick}
             disabled={disabled}
             variant={'tertiary-neutral'}
-            style={{ borderRadius: 'var(--a-border-radius-full)' }}
+            style={{ borderRadius: 'var(--ax-radius-full)' }}
         />
     );
 };

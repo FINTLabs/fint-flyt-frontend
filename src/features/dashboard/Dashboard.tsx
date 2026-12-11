@@ -95,8 +95,8 @@ const Dashboard: React.FC = () => {
     );
 
     return (
-        <VStack gap={'8'} maxWidth={'var(--a-breakpoint-2xl)'} marginInline={'auto'}>
-            <HGrid id={'dashboard-grid'} gap="6" columns={{ sm: 1, md: 2, lg: 3, xl: 4 }}>
+        <VStack gap="space-32" maxWidth={'var(--ax-breakpoint-2xl)'} marginInline={'auto'}>
+            <HGrid id={'dashboard-grid'} gap="space-24" columns={{ sm: 1, md: 2, lg: 3, xl: 4 }}>
                 {cards.map((card: ICard, index) => {
                     return (
                         <DashboardCard

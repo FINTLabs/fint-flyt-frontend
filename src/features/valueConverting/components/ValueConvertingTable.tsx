@@ -241,7 +241,7 @@ const ValueConvertingTable: React.FunctionComponent<Props> = (props: Props) => {
                                 </Table.DataCell>
 
                                 <Table.DataCell scope="row">
-                                    <HStack align="center" gap="2">
+                                    <HStack align="center" gap="space-8">
                                         {value.fromTypeId} <ArrowRightIcon /> {value.toTypeId}{' '}
                                     </HStack>
                                 </Table.DataCell>

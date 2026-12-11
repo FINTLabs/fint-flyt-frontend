@@ -110,9 +110,9 @@ const UserAccessTable: React.FC<Props> = ({ editMode, setEditMode, onUsersLoaded
     };
 
     return (
-        <Box background={'surface-default'}>
+        <Box background={"default"}>
             {users && sourceApplications ? (
-                <VStack gap={'6'}>
+                <VStack gap="space-24">
                     <Table
                         id={'useraccess-table'}
                     >
@@ -179,7 +179,7 @@ const UserAccessTable: React.FC<Props> = ({ editMode, setEditMode, onUsersLoaded
                         </Table.Body>
                     </Table>
                     {editMode && (
-                        <HStack justify={'end'} gap={'6'} style={{ marginRight: '24px' }}>
+                        <HStack justify={'end'} gap="space-24" style={{ marginRight: '24px' }}>
                             <Button
                                 id="form-cancel-btn"
                                 variant={'secondary'}

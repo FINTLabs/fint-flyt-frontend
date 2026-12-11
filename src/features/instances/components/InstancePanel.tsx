@@ -78,7 +78,7 @@ const InstancePanel: React.FunctionComponent<Props> = (props: Props) => {
 
     return (
         <>
-            <Box id={props.id} padding="4" background={'surface-subtle'} borderRadius="xlarge">
+            <Box id={props.id} padding="space-16" background={"neutral-soft"} borderRadius="12">
                 {selectedInstances && selectedInstances.content.length > 0 ? (
                     <Box>
                         <InstanceEventErrorDialog
@@ -190,7 +190,7 @@ const InstancePanel: React.FunctionComponent<Props> = (props: Props) => {
                 ) : (
                     <Loader />
                 )}
-                <HStack justify={'center'} marginBlock={'5 0'}>
+                <HStack justify={'center'} marginBlock="space-20 space-0">
                     {!selectedInstances?.last && (
                         <>
                             <Button

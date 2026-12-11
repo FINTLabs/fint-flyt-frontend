@@ -3,9 +3,9 @@
     width: 416px;
     overflow-x: hidden;
 
-    border-radius: var(--a-border-radius-large);
-    border-color: var(--a-border-subtle);
-    background-color: var(--a-surface-subtle);
+    border-radius: var(--ax-radius-8);
+    border-color: var(--novari-border-subtle);
+    background-color: var(--ax-bg-neutral-soft);
 }
 
 .inputContainer {
@@ -13,8 +13,8 @@
 }
 
 .input {
-    --a-shadow-focus: 0 0 0 1px var(--a-border-focus);
-    gap: var(--a-spacing-1);
+    --novari-shadow-focus: 0 0 0 1px var(--ax-border-focus);
+    gap: var(--ax-space-4);
 }
 
 .helpText :global(svg) {
@@ -40,65 +40,65 @@
 }
 
 /* Combobox/content can set min-width: auto and blow past grid cells */
-.inputDefault :global(.navds-form-field),
-.inputDefault :global(.navds-combobox),
-.inputDefault :global(.navds-combobox__wrapper),
-.inputDefault :global(.navds-combobox__wrapper-inner),
-.inputDefault :global(.navds-combobox__input-wrapper),
-.inputDefault :global(.navds-combobox__selected-options),
-.inputDefault :global(.navds-combobox__input),
-.inputFullWidth :global(.navds-form-field),
-.inputFullWidth :global(.navds-text-field__input),
-.inputFullWidth :global(.navds-textarea__input),
-.inputFullWidth :global(.navds-combobox),
-.inputFullWidth :global(.navds-combobox__wrapper),
-.inputFullWidth :global(.navds-combobox__wrapper-inner),
-.inputFullWidth :global(.navds-combobox__input-wrapper),
-.inputFullWidth :global(.navds-combobox__selected-options),
-.inputFullWidth :global(.navds-combobox__input) {
+.inputDefault :global(.aksel-form-field),
+.inputDefault :global(.aksel-combobox),
+.inputDefault :global(.aksel-combobox__wrapper),
+.inputDefault :global(.aksel-combobox__wrapper-inner),
+.inputDefault :global(.aksel-combobox__input-wrapper),
+.inputDefault :global(.aksel-combobox__selected-options),
+.inputDefault :global(.aksel-combobox__input),
+.inputFullWidth :global(.aksel-form-field),
+.inputFullWidth :global(.aksel-text-field__input),
+.inputFullWidth :global(.aksel-textarea__input),
+.inputFullWidth :global(.aksel-combobox),
+.inputFullWidth :global(.aksel-combobox__wrapper),
+.inputFullWidth :global(.aksel-combobox__wrapper-inner),
+.inputFullWidth :global(.aksel-combobox__input-wrapper),
+.inputFullWidth :global(.aksel-combobox__selected-options),
+.inputFullWidth :global(.aksel-combobox__input) {
     width: 100%;
     max-width: 100%;
     min-width: 0;
 }
 
-.inputDefault :global(.navds-combobox__wrapper-inner),
-.inputFullWidth :global(.navds-combobox__wrapper-inner) {
+.inputDefault :global(.aksel-combobox__wrapper-inner),
+.inputFullWidth :global(.aksel-combobox__wrapper-inner) {
     align-items: flex-start;
     height: auto;
-    min-height: var(--__ac-combobox-input-height);
+    min-height: var(--__axc-combobox-input-height);
     overflow-x: hidden;
 }
 
-.inputDefault :global(.navds-combobox__wrapper-inner > :first-child),
-.inputFullWidth :global(.navds-combobox__wrapper-inner > :first-child) {
+.inputDefault :global(.aksel-combobox__wrapper-inner > :first-child),
+.inputFullWidth :global(.aksel-combobox__wrapper-inner > :first-child) {
     min-width: 0;
 }
 
-.inputDefault :global(.navds-combobox__selected-options),
-.inputFullWidth :global(.navds-combobox__selected-options) {
+.inputDefault :global(.aksel-combobox__selected-options),
+.inputFullWidth :global(.aksel-combobox__selected-options) {
     flex-wrap: wrap;
     height: auto;
 }
 
-.inputDefault :global(.navds-combobox__selected-options--no-bg),
-.inputFullWidth :global(.navds-combobox__selected-options--no-bg),
-.inputDefault :global(.navds-combobox__selected-options .navds-chips__chip-text),
-.inputFullWidth :global(.navds-combobox__selected-options .navds-chips__chip-text) {
+.inputDefault :global(.aksel-combobox__selected-options--no-bg),
+.inputFullWidth :global(.aksel-combobox__selected-options--no-bg),
+.inputDefault :global(.aksel-combobox__selected-options .aksel-chips__chip > span),
+.inputFullWidth :global(.aksel-combobox__selected-options .aksel-chips__chip > span) {
     white-space: normal;
     overflow-wrap: anywhere;
     word-break: break-word;
     max-width: 100%;
 }
 
-.dynamicInput :global(.navds-textarea__input) {
-    background-color: var(--a-surface-default);
+.dynamicInput :global(.aksel-textarea__input) {
+    background-color: var(--ax-bg-default);
 }
 
-.dynamicInputCanDrop :global(.navds-textarea__input) {
+.dynamicInputCanDrop :global(.aksel-textarea__input) {
     background-color: lightblue;
 }
 
-.dynamicInputActive :global(.navds-textarea__input) {
+.dynamicInputActive :global(.aksel-textarea__input) {
     background-color: lightgreen;
 }
 
@@ -116,13 +116,13 @@
     max-width: 100%;
     min-width: 0;
     contain: inline-size;
-    min-height: calc(1.5em * 2 + 2 * var(--a-spacing-1));
-    padding: var(--a-spacing-1) var(--a-spacing-2);
-    border: 1px solid var(--a-border-default);
-    border-radius: var(--a-border-radius-medium);
-    background-color: var(--a-surface-default);
+    min-height: calc(1.5em * 2 + 2 * var(--ax-space-4));
+    padding: var(--ax-space-4) var(--ax-space-8);
+    border: 1px solid var(--ax-border-default);
+    border-radius: var(--ax-radius-4);
+    background-color: var(--ax-bg-default);
     cursor: text;
-    font-size: var(--a-font-size-medium);
+    font-size: var(--ax-font-size-medium);
     line-height: 1.50;
     white-space: pre-wrap;
     overflow-wrap: break-word;
@@ -133,8 +133,8 @@
 }
 
 .chipInputBox:focus {
-    border-color: var(--a-border-focus);
-    box-shadow: var(--a-shadow-focus);
+    border-color: var(--ax-border-focus);
+    box-shadow: var(--novari-shadow-focus);
 }
 
 .chipInputBox[contenteditable='false'] {
@@ -150,12 +150,12 @@
 }
 
 .chipInputError {
-    border-color: var(--a-border-danger);
+    border-color: var(--ax-border-danger);
 }
 
 .chipInputEmpty::before {
     content: attr(data-placeholder);
-    color: var(--a-text-subtle);
+    color: var(--novari-text-subtle);
     pointer-events: none;
 }
 

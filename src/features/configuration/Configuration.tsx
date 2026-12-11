@@ -231,16 +231,16 @@ const Configuration: React.FC = () => {
                         onSubmit={methods.handleSubmit(onSubmit, onSubmitError)}
                         className={scrollStyles.fillColumn}
                     >
-                        <VStack gap={'3'} className={scrollStyles.fill}>
-                            <VStack gap={'3'} className={scrollStyles.fixed}>
+                        <VStack gap="space-12" className={scrollStyles.fill}>
+                            <VStack gap="space-12" className={scrollStyles.fixed}>
                                 <Heading size={'small'}>
                                     {t('header')}{' '}
                                     {existingIntegration?.sourceApplicationIntegrationId} -{' '}
                                     {existingIntegration?.displayName}
                                 </Heading>
 
-                                <VStack gap={'3'} paddingBlock={'0 4'}>
-                                    <HStack gap={'6'} align={'center'}>
+                                <VStack gap="space-12" paddingBlock="space-0 space-16">
+                                    <HStack gap="space-24" align={'center'}>
                                         <Box className={formStyles.comment}>
                                             <Controller
                                                 name={'comment'.toString()}
@@ -292,7 +292,7 @@ const Configuration: React.FC = () => {
                                             </CheckboxGroup>
                                         )}
                                     </HStack>
-                                    <HStack align={'center'} gap={'6'}>
+                                    <HStack align={'center'} gap="space-24">
                                         <Button
                                             id="form-submit-btn"
                                             size={'small'}
@@ -331,7 +331,7 @@ const Configuration: React.FC = () => {
                             </VStack>
 
                             <HStack
-                                gap={'8'}
+                                gap="space-32"
                                 wrap={false}
                                 align="stretch"
                                 className={scrollStyles.fill}

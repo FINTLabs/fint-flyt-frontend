@@ -21,8 +21,8 @@ const SupportContent = () => {
 	const { i18n } = useTranslation();
 	return (
         <>
-            <Box id={'support-information'} paddingBlock={'4'}>
-                <VStack gap={'4'}>
+            <Box id={'support-information'} paddingBlock="space-16">
+                <VStack gap="space-16">
                     <Heading size={'medium'}>{t('description')}</Heading>
                     <BodyLong>{getAboutFlytByLanguage(i18n.language)}</BodyLong>
                     <BodyLong>

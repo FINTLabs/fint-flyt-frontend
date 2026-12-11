@@ -133,7 +133,7 @@ export default function TimeFilter() {
                 />
             </Tabs.List>
             <Tabs.Panel value="offset">
-                <HStack gap={'2'} padding={'4'}>
+                <HStack gap="space-8" padding="space-16">
                     <TextField
                         label={t('offset.hours')}
                         size="small"
@@ -155,7 +155,7 @@ export default function TimeFilter() {
                 </HStack>
             </Tabs.Panel>
             <Tabs.Panel value="period">
-                <HStack padding={'4'}>
+                <HStack padding="space-16">
                     <RadioGroup
                         size="small"
                         hideLegend
@@ -172,10 +172,10 @@ export default function TimeFilter() {
                 </HStack>
             </Tabs.Panel>
             <Tabs.Panel value="manual">
-                <HStack padding={'4'}>
+                <HStack padding="space-16">
                     <DatePicker {...datepickerProps}>
-                        <VStack gap="4">
-                            <HStack gap="4" justify={'space-between'}>
+                        <VStack gap="space-16">
+                            <HStack gap="space-16" justify={'space-between'}>
                                 <DatePicker.Input
                                     {...fromInputProps}
                                     label={t('manual.fromDate')}
@@ -192,7 +192,7 @@ export default function TimeFilter() {
                                     disabled={!selectedRange?.from}
                                 />
                             </HStack>
-                            <HStack gap="4">
+                            <HStack gap="space-16">
                                 <DatePicker.Input
                                     {...toInputProps}
                                     label={t('manual.toDate')}

@@ -224,7 +224,7 @@ function IntegrationTable({ id }: { id: string }) {
                             className="integration-sort-priority"
                             data-sort-priority={`${index + 1}${secondaryDirection}`}
                         />
-                        <span className="navds-sr-only">
+                        <span className="sr-only">
                             {' '}
                             {t('sort.priorityDescription', {
                                 priority: index + 1,

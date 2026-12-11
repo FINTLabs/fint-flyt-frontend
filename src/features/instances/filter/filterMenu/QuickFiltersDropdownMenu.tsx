@@ -40,7 +40,7 @@ export default function QuickFiltersDropdownMenu() {
                     className={'table-toolbar-button right'}
                     size={'small'}
                 >
-                    <HStack gap={'2'}>{t('title')}</HStack>
+                    <HStack gap="space-8">{t('title')}</HStack>
                 </Button>
             </ActionMenu.Trigger>
             <ActionMenu.Content>

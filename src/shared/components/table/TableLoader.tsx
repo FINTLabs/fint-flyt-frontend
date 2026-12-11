@@ -13,21 +13,21 @@ const TableLoader = ({ columnLength, type = 'row', tableSize = 'medium' }: Table
             <>
                 <Table.Row>
                     <Table.DataCell colSpan={columnLength} style={{ textAlign: 'center' }}>
-                        <Box paddingBlock={tableSize === 'small' ? '2' : '0'}>
+                        <Box paddingBlock={tableSize === 'small' ? 'space-8' : 'space-0'}>
                             <Skeleton variant="rectangle" width="100%" />
                         </Box>
                     </Table.DataCell>
                 </Table.Row>
                 <Table.Row>
                     <Table.DataCell colSpan={columnLength} style={{ textAlign: 'center' }}>
-                        <Box paddingBlock={tableSize === 'small' ? '2' : '0'}>
+                        <Box paddingBlock={tableSize === 'small' ? 'space-8' : 'space-0'}>
                             <Skeleton variant="rectangle" width="100%" />
                         </Box>
                     </Table.DataCell>
                 </Table.Row>
                 <Table.Row>
                     <Table.DataCell colSpan={columnLength} style={{ textAlign: 'center' }}>
-                        <Box paddingBlock={tableSize === 'small' ? '2' : '0'}>
+                        <Box paddingBlock={tableSize === 'small' ? 'space-8' : 'space-0'}>
                             <Skeleton variant="rectangle" width="100%" />
                         </Box>
                     </Table.DataCell>

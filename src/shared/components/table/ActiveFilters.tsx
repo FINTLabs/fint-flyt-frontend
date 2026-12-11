@@ -44,7 +44,7 @@ export function ActiveFilters({
 
     return (
         <HStack justify="space-between">
-            <HStack gap="2" className="active-filters" align="center" data-testid="active-filters">
+            <HStack gap="space-8" className="active-filters" align="center" data-testid="active-filters">
                 <Chips size="small">
                     {chips.map((chip) => (
                         <Chips.Removable

@@ -85,8 +85,8 @@ const UrlTemplateBuilder = ({
         (!disabled || matchesReferenceTemplate(selectedValue ?? '', referenceTemplate));
 
     return (
-        <VStack gap="1" id={'url-template-builder-' + name}>
-            <HStack gap="2" wrap={false}>
+        <VStack gap="space-4" id={'url-template-builder-' + name}>
+            <HStack gap="space-8" wrap={false}>
                 <UNSAFE_Combobox
                     id={name + '-identifier-type'}
                     size="small"

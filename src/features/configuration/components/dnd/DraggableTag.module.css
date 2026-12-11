@@ -2,12 +2,13 @@
     width: fit-content;
     cursor: grab;
     background-color: white;
-    font-size: var(--a-font-size-small);
-    border-color: var(--a-border-subtle);
+    font-size: var(--ax-font-size-small);
+    border: 1px solid var(--novari-border-subtle);
+    box-shadow: none;
 }
 
 .tag :global(svg) {
-    color: var(--a-text-subtle);
+    color: var(--novari-text-subtle);
     font-size: 1.25rem;
 }
 

@@ -27,9 +27,9 @@ const ErrorMessageContent = ({
     }
 
     return (
-        <VStack gap="3">
+        <VStack gap="space-12">
             <BodyLong>{intro}</BodyLong>
-            <Box padding="3" background="surface-subtle" borderRadius="medium">
+            <Box padding="space-12" background="neutral-soft" borderRadius="4">
                 <BodyLong style={{ whiteSpace: 'pre-wrap' }}>{detail}</BodyLong>
             </Box>
         </VStack>
@@ -77,7 +77,7 @@ const InstanceEventErrorDialog: React.FunctionComponent<Props> = ({
                                         <List.Item
                                             id={'error'}
                                             key={index}
-                                            style={{ marginBlock: 'var(--a-spacing-4)' }}
+                                            style={{ marginBlock: 'var(--ax-space-16)' }}
                                         >
                                             <ErrorMessageContent error={error} translate={t} />
                                         </List.Item>

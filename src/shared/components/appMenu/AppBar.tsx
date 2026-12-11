@@ -28,7 +28,7 @@ export const AppBar = () => {
             <Spacer />
             <Dropdown>
                 <InternalHeader.Button as={Dropdown.Toggle}>
-                    <HStack gap={'1'} align={'center'} wrap={false}>
+                    <HStack gap="space-4" align={'center'} wrap={false}>
                         <LanguageIcon aria-hidden />
                         {t('language')}
                     </HStack>
@@ -48,7 +48,7 @@ export const AppBar = () => {
                 </Dropdown.Menu>
             </Dropdown>
             <InternalHeader.Button as={'a'} href={logoutUrl} rel="external noopener noreferrer">
-                <HStack gap={'1'} align={'center'} wrap={false}>
+                <HStack gap="space-4" align={'center'} wrap={false}>
                     <LeaveIcon aria-hidden />
                     {t('logout')}
                 </HStack>

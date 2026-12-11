@@ -24,11 +24,11 @@ describe('Testing integration list', () => {
         let tableHeaderTitles = [
             '',
             'Id',
-            'Kildeapplikasjon',
+            'Kildeapplikasjon Sorteringsprioritet 2, Stigende',
             'Kildeapp. integrasjon-id',
-            'Integrasjonsnavn',
+            'Integrasjonsnavn Sorteringsprioritet 3, Stigende',
             'Destinasjon/base',
-            'Status',
+            'Status Sorteringsprioritet 1, Stigende',
             'Totalt',
             'Under behandling',
             'Overført',
@@ -41,11 +41,7 @@ describe('Testing integration list', () => {
             cy.get('thead tr th')
                 .should('have.length', tableHeaderTitles.length)
                 .each(($th, index) => {
-                    const header = $th.clone();
-                    header.find('.navds-sr-only').remove();
-                    expect(header.text().replace(/\s+/g, ' ').trim()).to.eq(
-                        tableHeaderTitles[index]
-                    );
+                    expect($th.text().replace(/\s+/g, ' ').trim()).to.eq(tableHeaderTitles[index]);
                 });
         });
 
@@ -114,9 +110,9 @@ describe('Testing integration list', () => {
         );
         cy.contains('#integration-table th', 'Kildeapplikasjon').within(() => {
             cy.get('[data-sort-priority="2↑"]').should('exist');
-            cy.get('button .navds-sr-only')
-                .should('contain.text', 'Sorteringsprioritet 2, Stigende')
-                .and('not.have.attr', 'aria-hidden');
+            cy.contains('button', /Kildeapplikasjon\s+Sorteringsprioritet 2, Stigende/).should(
+                'be.visible'
+            );
         });
         cy.contains('#integration-table th', 'Integrasjonsnavn')
             .find('[data-sort-priority="3↑"]')
@@ -143,7 +139,7 @@ describe('Testing integration list', () => {
             cy.contains('button', 'Status: Aktiv').should('be.visible');
         });
 
-        const rows = '#integration-table tbody .navds-table__toggle-expand-button';
+        const rows = '#integration-table > tbody > tr:not([aria-hidden])';
         cy.get(rows).should('have.length', 25);
         cy.contains('button', /^Last inn mer$/).click();
         cy.wait('@integrationPage').then(({ request }) => {
@@ -153,8 +149,8 @@ describe('Testing integration list', () => {
             expect(params.get('side')).to.equal('1');
         });
         cy.get(rows).should('have.length', 27);
-        cy.get(rows).first().closest('tr').find('td').eq(1).should('have.text', '100');
-        cy.get(rows).last().closest('tr').find('td').eq(1).should('have.text', '126');
+        cy.get(rows).first().children('td').eq(1).should('have.text', '100');
+        cy.get(rows).last().children('td').eq(1).should('have.text', '126');
         cy.contains('button', /^Last inn mer$/).should('not.exist');
 
         cy.contains('#integration-table th button', /^Id$/).click();
@@ -323,9 +319,10 @@ describe('Testing integration list', () => {
 
     it('should open panel', () => {
         prep();
-        cy.get(
-            ':nth-child(3) > .navds-table__toggle-expand-cell > .navds-table__toggle-expand-button'
-        ).click();
+        cy.contains('#integration-table tbody td', /^journalpost$/)
+            .closest('tr')
+            .contains('button[aria-expanded="false"]', /^Vis mer$/)
+            .click();
         cy.wait('@getConfigDrafts2');
         cy.wait('@getConfigCompleted2');
 
@@ -343,5 +340,10 @@ describe('Testing integration list', () => {
             .last()
             .find('tbody tr')
             .should('have.length', 3);
+        cy.contains('#integration-table tbody td', /^journalpost$/)
+            .closest('tr')
+            .contains('button[aria-expanded="true"]', /^Vis mindre$/)
+            .click();
+        cy.get('#integration-panel-container').should('not.be.visible');
     });
 });

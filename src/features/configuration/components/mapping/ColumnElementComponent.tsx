@@ -20,7 +20,7 @@ const ColumnElementComponent: React.FunctionComponent<Props> = (props: Props) =>
             className={formStyles.column}
             borderWidth={'1'}
         >
-            <VStack padding={'4'} gap={'2'}>
+            <VStack padding="space-16" gap="space-8">
                 <VStack>
                     <HStack justify={'space-between'} align="center">
                         <Heading size={'small'}>

@@ -46,7 +46,7 @@ export default function IntegrationFilter() {
                 <Tabs.Tab value="sourceApp" label={t('tabs.sourceApp')} />
             </Tabs.List>
             <Tabs.Panel value="integration">
-                <HStack gap={'2'} padding={'4'} width={'100%'}>
+                <HStack gap="space-8" padding="space-16" width={'100%'}>
                     <UNSAFE_Combobox
                         label={t('combobox.integration')}
                         size={'small'}
@@ -69,7 +69,7 @@ export default function IntegrationFilter() {
                 </HStack>
             </Tabs.Panel>
             <Tabs.Panel value="sourceApp">
-                <HStack gap={'2'} padding={'4'}>
+                <HStack gap="space-8" padding="space-16">
                     <UNSAFE_Combobox
                         label={t('combobox.sourceApp')}
                         size={'small'}

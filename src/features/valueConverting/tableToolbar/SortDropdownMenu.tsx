@@ -42,9 +42,9 @@ export default function SortDropdownMenu() {
                     iconPosition="right"
                     className={`table-toolbar-button right ${filters.sort.orderBy ? 'toggled' : ''}`}
                 >
-                    <HStack gap={'1'} wrap={false}>
+                    <HStack gap="space-4" wrap={false}>
                         <SortDownIcon aria-hidden fontSize={'1.2rem'} />
-                        <HStack gap={'2'}>{t('sortMenuButtonText')}</HStack>
+                        <HStack gap="space-8">{t('sortMenuButtonText')}</HStack>
                     </HStack>
                 </Button>
             </ActionMenu.Trigger>

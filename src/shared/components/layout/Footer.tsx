@@ -10,7 +10,7 @@ export default function Footer() {
                 backgroundColor: '#6B133D',
             }}
         >
-            <HStack gap={'10'}>
+            <HStack gap="space-40">
                 <NovariIKS width={'9em'} />
                 <Link href="https://novari.no/driftsmeldinger/" style={{ color: '#FCF5ED' }}>
                     Driftsmeldinger
