@@ -33,6 +33,7 @@ const UserAccessTable: React.FC<Props> = ({ editMode, setEditMode, onUsersLoaded
     );
     const [totalPages, setTotalPages] = useState<number | undefined>(undefined);
     const [totalElements, setTotalElements] = useState<number | undefined>(undefined);
+    const [saving, setSaving] = useState(false);
 
     const fetchData = () => {
         Promise.all([
@@ -81,13 +82,19 @@ const UserAccessTable: React.FC<Props> = ({ editMode, setEditMode, onUsersLoaded
     }, [editMode, totalPages, totalElements, setPaginationMeta]);
 
     const updateUsers = () => {
-        setEditMode(false);
+        if (saving) return;
+        setSaving(true);
         AuthorizationRepository.updateUsers(users ? users : [])
             .then(() => {
+                setEditMode(false);
                 fetchData();
             })
             .catch((e) => {
                 console.log('error updating data, ', e);
+                onError({ message: t('saveError') });
+            })
+            .finally(() => {
+                setSaving(false);
             });
     };
 
@@ -156,7 +163,7 @@ const UserAccessTable: React.FC<Props> = ({ editMode, setEditMode, onUsersLoaded
                                                         '-cell-' +
                                                         sourceApp.id
                                                     }
-                                                    disabled={!editMode}
+                                                    disabled={!editMode || saving}
                                                     checked={value.sourceApplicationIds.includes(
                                                         sourceApp.id
                                                     )}
@@ -183,6 +190,7 @@ const UserAccessTable: React.FC<Props> = ({ editMode, setEditMode, onUsersLoaded
                             <Button
                                 id="form-cancel-btn"
                                 variant={'secondary'}
+                                disabled={saving}
                                 onClick={() => {
                                     setUsers(initialUsers);
                                     setEditMode(false);
@@ -190,7 +198,12 @@ const UserAccessTable: React.FC<Props> = ({ editMode, setEditMode, onUsersLoaded
                             >
                                 {t('button.cancel')}
                             </Button>
-                            <Button id="form-save-btn" type="submit" onClick={updateUsers}>
+                            <Button
+                                id="form-save-btn"
+                                type="submit"
+                                loading={saving}
+                                onClick={updateUsers}
+                            >
                                 {t('button.save')}
                             </Button>
                         </HStack>

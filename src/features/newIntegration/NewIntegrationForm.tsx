@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import useIntegrationConfigurationRepository from '../../shared/api/useIntegrationConfigurationRepository';
+import { ProblemDetail } from '../../shared/api/utils/apiErrorUtils';
 import AlertMessage from '../../shared/components/AlertMessage';
 import { AuthorizationContext } from '../../shared/context/AuthorizationContext';
 import { IntegrationContext } from '../../shared/context/IntegrationContext';
@@ -147,8 +148,14 @@ export const NewIntegrationForm: React.FC = () => {
                 navToConfiguration(response.data.sourceApplicationIntegrationId ?? '');
                 console.log('create new integration', newIntegration);
             })
-            .catch((e: Error) => {
+            .catch((e: ProblemDetail) => {
                 console.error(e);
+                setAlertContent({
+                    severity: 'error',
+                    message: t('alert.createError'),
+                    content: e.message,
+                });
+                setShowAlert(true);
             });
     };
 
@@ -269,6 +276,7 @@ export const NewIntegrationForm: React.FC = () => {
                     open={showAlert}
                     onClose={handleClose}
                     title={alertContent.message}
+                    content={alertContent.content}
                 />
             </form>
         </FormProvider>

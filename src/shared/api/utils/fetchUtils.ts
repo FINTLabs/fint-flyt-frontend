@@ -82,7 +82,8 @@ export async function parseResponse(response: Response): Promise<unknown> {
     }
 
     const contentType = response.headers.get('content-type');
-    const isJson = contentType?.includes('application/json');
+    const mediaType = contentType?.split(';')[0].trim().toLowerCase();
+    const isJson = mediaType === 'application/json' || mediaType?.endsWith('+json');
 
     if (isJson) {
         try {

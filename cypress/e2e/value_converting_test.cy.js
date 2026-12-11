@@ -96,6 +96,37 @@ describe('Testing value converting page', () => {
             });
     });
 
+    it('should show error message when saving value converting fails', () => {
+        cy.intercept('POST', '**/value-convertings', {
+            statusCode: 409,
+            headers: { 'content-type': 'application/problem+json' },
+            body: {
+                type: 'about:blank',
+                title: 'Conflict',
+                status: 409,
+                detail: 'Value converting already exists',
+                instance: '/api/intern/value-convertings',
+            },
+        }).as('postValueconvertingError');
+        prep();
+        cy.get('#new-button').click();
+        cy.get('#displayName').type('testkonvertering', { delay: 0 });
+        cy.get('#fromApplicationId').select('1');
+        cy.get('#fromTypeId').select('mediatype');
+        cy.get('#toApplicationId').select('fylkesrad');
+        cy.get('#toTypeId').select('filformat');
+        cy.get('#add-icon').click();
+        cy.get('#convertingArray\\.0\\.from').type('test');
+        cy.get('#convertingArray\\.0\\.to').click().type('doc').type('{downArrow}').type('{enter}');
+        cy.get('#submit-button').click();
+        cy.wait('@postValueconvertingError');
+        cy.get('#valueconverting').should(
+            'contain.text',
+            'Feila under lagring, feilmelding: Value converting already exists, status: 409'
+        );
+        cy.get('#displayName').should('have.value', 'testkonvertering');
+    });
+
     it('should fail when trying to save new value converting without all required fields', () => {
         prep();
         cy.get('#new-button').click();

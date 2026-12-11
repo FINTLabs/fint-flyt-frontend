@@ -135,16 +135,7 @@ const InstanceTable: React.FunctionComponent = () => {
                 setSummaryList([]);
             }
         } catch (error: unknown) {
-            if (
-                typeof error === 'object' &&
-                error !== null &&
-                'response' in error &&
-                (error as { response?: { status?: number; data?: string } }).response?.status ===
-                    422
-            ) {
-                const resError = error as { response: { data: string } };
-                onError({ message: resError.response.data || 'Validation error occurred' });
-            } else if (error instanceof Error) {
+            if (error instanceof Error) {
                 onError({ message: error.message || 'An unexpected error occurred' });
             } else {
                 onError({ message: 'An unexpected error occurred' });
@@ -154,13 +145,20 @@ const InstanceTable: React.FunctionComponent = () => {
         }
     };
 
-    const resend = (instanceId: string) => {
+    const resend = (instanceId: string, index: number) => {
         InstanceRepository.resendInstance(instanceId)
             .then((response) => {
                 console.log('resend instance', response);
+                onError(undefined);
             })
             .catch((e) => {
                 console.error(e);
+                setDisabledRetryButtons((prev) => {
+                    const newDisabledButtons = [...prev];
+                    newDisabledButtons[index] = false;
+                    return newDisabledButtons;
+                });
+                onError({ message: t('retryError') });
             });
     };
 
@@ -189,7 +187,7 @@ const InstanceTable: React.FunctionComponent = () => {
                         }
                         onClick={() => {
                             if (event.latestInstanceId) {
-                                resend(event.latestInstanceId);
+                                resend(event.latestInstanceId, id);
                                 handleRetryButtonClick(id);
                             }
                         }}

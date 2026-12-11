@@ -143,6 +143,7 @@ const Configuration: React.FC = () => {
                 severity: 'error',
                 message: t('saveErrorTitle'),
                 content: error.message ? error.message : t('genericError'),
+                errors: error.errors,
             });
             setShowAlert(true);
         } else {
@@ -327,6 +328,7 @@ const Configuration: React.FC = () => {
                                     onClose={handleClose}
                                     title={alertContent.message}
                                     content={alertContent.content}
+                                    errors={alertContent.errors}
                                 />
                             </VStack>
 

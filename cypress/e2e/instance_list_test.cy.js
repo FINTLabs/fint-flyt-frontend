@@ -224,6 +224,35 @@ describe('Testing instance list', () => {
         cy.get('#retryButton').click();
 
         cy.wait('@postRetry').its('response.statusCode').should('be.oneOf', [200])
+        cy.contains('Kunne ikke starte ny kjøring av instansen').should('not.exist');
+        cy.get('#3-action-toggle > button').click();
+        cy.get('#retryButton').should('have.attr', 'aria-disabled', 'true');
+    });
+
+    it('should show error message when retry fails', () => {
+        cy.intercept(
+            { method: 'POST', url: '**/handlinger/instanser/*/prov-igjen', times: 1 },
+            {
+                statusCode: 500,
+                headers: { 'content-type': 'application/problem+json' },
+                body: { type: 'about:blank', title: 'Internal Server Error', status: 500 },
+            }
+        ).as('postRetryError');
+        prep();
+
+        cy.viewport(3000, 2000);
+        cy.get('#3-action-toggle > button').click();
+        cy.get('#retryButton').click();
+
+        cy.wait('@postRetryError');
+        cy.contains('Kunne ikke starte ny kjøring av instansen. Prøv igjen senere.').should(
+            'be.visible'
+        );
+        cy.get('#3-action-toggle > button').click();
+        cy.get('#retryButton').should('not.have.attr', 'aria-disabled');
+        cy.get('#retryButton').click();
+        cy.wait('@postRetry').its('response.statusCode').should('eq', 200);
+        cy.contains('Kunne ikke starte ny kjøring av instansen').should('not.exist');
     });
 
     it('should show the filters form in modal when the Filters button is clicked', () => {

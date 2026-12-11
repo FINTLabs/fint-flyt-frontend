@@ -11,6 +11,10 @@ export const VERSION_DATA_EN: VersionEntry[] = [
                 title: 'Updated integration overview.',
                 text: 'You can now filter by one or more source applications and by status. You can remove individual filters or clear them all above the table. Active integrations appear first. Within each status, integrations are sorted alphabetically by source application and integration name. The overview shows 25 integrations by default. Select “Load more” to see more results.',
             },
+            {
+                title: 'Clearer error messages.',
+                text: 'Flyt now shows an error message when creating an integration, saving a value converting or user access, or retrying an instance fails. Previously nothing happened. When Flyt receives an explanation of the error, it is shown in the message.',
+            },
         ],
     },
     {

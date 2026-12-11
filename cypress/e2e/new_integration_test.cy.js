@@ -73,4 +73,27 @@ describe('Testing create new integration', () => {
         )
         cy.url().should('contain', '/configuration/new');
     })
+
+    it('should show error message when creating integration fails', () => {
+        cy.intercept('POST', '**/integrasjoner', {
+            statusCode: 409,
+            headers: { 'content-type': 'application/problem+json' },
+            body: {
+                type: 'about:blank',
+                title: 'Conflict',
+                status: 409,
+                detail: 'Integration already exists',
+                instance: '/api/intern/integrasjoner',
+            },
+        }).as('postIntegrationError');
+        prep()
+        cy.get('#sourceApplicationId').select('2');
+        cy.get('#sourceApplicationIntegrationId').select('sak');
+        cy.get('#form-settings-confirm-btn').click()
+        cy.wait('@postIntegrationError')
+        cy.get('#integration-form-snackbar')
+            .should('contain.text', 'Kunne ikke opprette integrasjonen')
+            .and('contain.text', 'Integration already exists');
+        cy.url().should('contain', '/integration/new');
+    })
 });

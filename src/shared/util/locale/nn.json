@@ -34,7 +34,8 @@
                 }
             },
             "numberPerPage": "Tal per side",
-            "errorMessage": "Det oppstod ein feil under henting av data, prøv igjen seinare."
+            "errorMessage": "Det oppstod ein feil under henting av data, prøv igjen seinare.",
+            "saveError": "Kunne ikkje lagre brukartilgangane. Prøv igjen."
         },
         "dashboard": {
             "header": "Dashboard og oversikt",
@@ -123,7 +124,8 @@
                 "cancel": "Avbryt"
             },
             "alert": {
-                "missingMetadata": "Finner ikkje metadata for integrasjon"
+                "missingMetadata": "Finner ikkje metadata for integrasjon",
+                "createError": "Kunne ikkje opprette integrasjonen"
             },
             "labels": {
                 "selectSourceApplication": "Velg kjeldeapplikasjon",
@@ -233,6 +235,7 @@
             "numberPerPage": "Antall per side",
             "customStatus": "Sett status manuelt",
             "retry": "Prøv igjen",
+            "retryError": "Kunne ikkje starte ny køyring av instansen. Prøv igjen seinare.",
             "dialog": {
                 "cancel": "Avbryt",
                 "confirm": "Lagre",
