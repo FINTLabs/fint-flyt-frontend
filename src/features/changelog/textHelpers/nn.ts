@@ -11,6 +11,10 @@ export const VERSION_DATA_NN: VersionEntry[] = [
                 title: 'Oppdatert integrasjonsoversikt.',
                 text: 'Du kan no filtrere på éin eller fleire kjeldeapplikasjonar og på status. Du kan fjerne filtrera enkeltvis eller samla rett over tabellen. Aktive integrasjonar blir viste først. Innanfor kvar status blir lista sortert alfabetisk etter kjeldeapplikasjon og integrasjonsnamn. Oversikta viser 25 integrasjonar som standard. Vel «Last inn meir» for å sjå fleire treff.',
             },
+            {
+                title: 'Tydelegare feilmeldingar.',
+                text: 'Flyt viser no ei feilmelding når du opprettar ein integrasjon, lagrar ei verdikonvertering eller brukartilgangar, eller prøver ein instans på nytt, og handlinga feilar. Tidlegare skjedde det ingenting. Når Flyt får ei forklaring på feilen, blir ho vist i meldinga.',
+            },
         ],
     },
     {
