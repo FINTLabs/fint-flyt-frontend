@@ -11,6 +11,7 @@ const __dirname = import.meta.dirname;
 const PORT = process.env.PORT || 8000;
 const BASE_PATH = process.env.VITE_BASE_PATH || process.env.BASE_PATH || '/';
 const DIST_DIR = path.join(__dirname, 'dist');
+const healthPaths = ['/health', `${BASE_PATH}/health`];
 
 const log = log4js.getLogger();
 log.level = process.env.LOGGING_LEVEL || 'info';
@@ -19,7 +20,7 @@ const isStaticAsset = (url) =>
     url.startsWith(`${BASE_PATH}/static/`) ||
     /\.(?:css|js|map|png|jpg|jpeg|gif|svg|ico|webp|woff2?|ttf|eot)$/.test(url);
 
-const isHealthOrMetrics = (url) => url === `${BASE_PATH}/health` || url === `${BASE_PATH}/metrics`;
+const isHealthOrMetrics = (url) => healthPaths.includes(url) || url === `${BASE_PATH}/metrics`;
 
 morgan.token('short-date', () => new Date().toISOString());
 morgan.token('remote', (req) => req.ip || req.connection?.remoteAddress || '-');
@@ -87,7 +88,7 @@ app.use(
 );
 
 
-app.get(`${BASE_PATH}/health`, (req, res) => res.status(200).send('OK'));
+app.get(healthPaths, (req, res) => res.status(200).send('OK'));
 
 app.get(`${BASE_PATH}/auth/header`, (req, res) => {
     const authorization = req.headers.authorization;
