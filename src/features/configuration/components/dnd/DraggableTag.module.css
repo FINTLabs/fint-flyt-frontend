@@ -3,11 +3,12 @@
     cursor: grab;
     background-color: white;
     font-size: var(--ax-font-size-small);
-    border-color: var(--ax-border-subtle);
+    border: 1px solid var(--novari-border-subtle);
+    box-shadow: none;
 }
 
 .tag :global(svg) {
-    color: var(--ax-text-subtle);
+    color: var(--novari-text-subtle);
     font-size: 1.25rem;
 }
 

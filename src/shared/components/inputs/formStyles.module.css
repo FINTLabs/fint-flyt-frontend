@@ -4,7 +4,7 @@
     overflow-x: hidden;
 
     border-radius: var(--ax-radius-8);
-    border-color: var(--ax-border-subtle);
+    border-color: var(--novari-border-subtle);
     background-color: var(--ax-bg-neutral-soft);
 }
 
@@ -155,7 +155,7 @@
 
 .chipInputEmpty::before {
     content: attr(data-placeholder);
-    color: var(--ax-text-subtle);
+    color: var(--novari-text-subtle);
     pointer-events: none;
 }
 

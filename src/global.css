@@ -7,7 +7,10 @@ body {
     --novari-theme-purple-60: rgba(127, 120, 232, 0.6);
     --novari-theme-purple-40: rgba(127, 120, 232, 0.4);
     --novari-theme-purple-20: rgba(127, 120, 232, 0.2);
-
+    --novari-border-subtle: rgb(7 26 54 / 21%);
+    --novari-text-subtle: rgb(1 11 24 / 68%);
+    --novari-focus-color: #00347d;
+    --ax-border-focus: var(--novari-focus-color);
 }
 
 iframe#webpack-dev-server-client-overlay {
@@ -41,11 +44,38 @@ iframe#webpack-dev-server-client-overlay {
     --ax-text-default: var(--novari-theme-purple-dark);
 }
 
+.aksel-button[data-variant='secondary']:not([data-color]) {
+    --ax-border-default: var(--novari-theme-purple-dark);
+    --ax-border-strong: var(--novari-theme-purple-dark);
+
+    &.toggled {
+        --ax-bg-moderate-hoverA: var(--novari-theme-purple-40);
+
+        &:not(:hover, :active) {
+            background-color: var(--novari-theme-purple-subtle);
+        }
+    }
+}
+
+.aksel-button,
+.aksel-text-field__input,
+.aksel-textarea__input,
+.aksel-select__input,
+.aksel-combobox__wrapper-inner {
+    border-radius: var(--ax-radius-4);
+}
+
 .aksel-checkbox__input,
 .aksel-radio__input {
-    --ax-border-default: #5149ca;
+    --ax-border-neutral: #5149ca;
+    --ax-border-strong: #5149ca;
+    --ax-bg-moderate-hoverA: var(--novari-theme-purple-subtle);
     --ax-bg-strong-hover: #5149ca;
     --ax-bg-strong-pressed: #5149ca;
+}
+
+#useraccess-table {
+    --ax-opacity-disabled: 0.3;
 }
 
 .aksel-table__sort-button {
@@ -56,6 +86,10 @@ iframe#webpack-dev-server-client-overlay {
 .aksel-internalheader {
     --ax-bg-raised: #f8f4e3;
     --ax-bg-neutral-moderate-hoverA: #efd8b8;
+    --ax-bg-neutral-moderate-pressedA: #f8f4e3;
+    --ax-border-neutral-subtleA: #f8f4e3;
+    --ax-text-neutral: #000;
+    --ax-border-focus: var(--novari-focus-color);
 
     a {
         text-decoration: none;
@@ -63,7 +97,11 @@ iframe#webpack-dev-server-client-overlay {
 }
 
 .subtle-text {
-    color: var(--ax-text-subtle);
+    color: var(--novari-text-subtle);
+}
+
+.aksel-list:not(.aksel-list .aksel-list) > :is(ul, ol) {
+    margin-block: var(--ax-space-16);
 }
 
 .dashboard-card-link {
@@ -234,6 +272,13 @@ iframe#webpack-dev-server-client-overlay {
 .table-toolbar-sort-menu {
     --ax-bg-strong-pressed: var(--novari-theme-purple-dark);
     --ax-bg-moderate-hoverA: var(--novari-theme-purple-20);
+
+    .aksel-action-menu__label {
+        color: var(--novari-text-subtle);
+        font-size: var(--ax-font-size-small);
+        font-weight: var(--ax-font-weight-regular);
+        min-height: calc(var(--__axc-action-menu-item-height) - var(--ax-space-6));
+    }
 
     .aksel-action-menu__indicator-icon--checked path {
         fill: var(--novari-theme-purple-dark) !important;
