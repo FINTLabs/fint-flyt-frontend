@@ -81,9 +81,9 @@ const UserAccessTable: React.FC<Props> = ({ editMode, setEditMode, onUsersLoaded
     }, [editMode, totalPages, totalElements, setPaginationMeta]);
 
     const updateUsers = () => {
-        setEditMode(false);
         AuthorizationRepository.updateUsers(users ? users : [])
             .then(() => {
+                setEditMode(false);
                 fetchData();
             })
             .catch((e) => {

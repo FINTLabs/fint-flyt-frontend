@@ -145,13 +145,18 @@ const InstanceTable: React.FunctionComponent = () => {
         }
     };
 
-    const resend = (instanceId: string) => {
+    const resend = (instanceId: string, index: number) => {
         InstanceRepository.resendInstance(instanceId)
             .then((response) => {
                 console.log('resend instance', response);
             })
             .catch((e) => {
                 console.error(e);
+                setDisabledRetryButtons((prev) => {
+                    const newDisabledButtons = [...prev];
+                    newDisabledButtons[index] = false;
+                    return newDisabledButtons;
+                });
                 onError({ message: t('retryError') });
             });
     };
@@ -181,7 +186,7 @@ const InstanceTable: React.FunctionComponent = () => {
                         }
                         onClick={() => {
                             if (event.latestInstanceId) {
-                                resend(event.latestInstanceId);
+                                resend(event.latestInstanceId, id);
                                 handleRetryButtonClick(id);
                             }
                         }}

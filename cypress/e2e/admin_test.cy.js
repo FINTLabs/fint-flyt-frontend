@@ -69,6 +69,10 @@ describe("Testing useraccess page", () => {
 		cy.get('#form-save-btn').click()
 		cy.wait('@postUsersPermissionsError')
 		cy.contains('Kunne ikke lagre brukertilgangene. Prøv igjen.').should('be.visible')
+		cy.get('#check-row-0-cell-1').should("not.be.disabled").should("not.be.checked")
+		cy.get('#form-save-btn').should('be.visible')
+		cy.get('#form-cancel-btn').click()
+		cy.get('#check-row-0-cell-1').should("be.disabled").should("be.checked")
 	})
 
 })

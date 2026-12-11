@@ -225,6 +225,8 @@ describe('Testing instance list', () => {
 
         cy.wait('@postRetry').its('response.statusCode').should('be.oneOf', [200])
         cy.contains('Kunne ikke starte ny kjøring av instansen').should('not.exist');
+        cy.get('#3-action-toggle > button').click();
+        cy.get('#retryButton').should('have.attr', 'aria-disabled', 'true');
     });
 
     it('should show error message when retry fails', () => {
@@ -243,6 +245,10 @@ describe('Testing instance list', () => {
         cy.contains('Kunne ikke starte ny kjøring av instansen. Prøv igjen senere.').should(
             'be.visible'
         );
+        cy.get('#3-action-toggle > button').click();
+        cy.get('#retryButton').should('not.have.attr', 'aria-disabled');
+        cy.get('#retryButton').click();
+        cy.wait('@postRetryError');
     });
 
     it('should show the filters form in modal when the Filters button is clicked', () => {
