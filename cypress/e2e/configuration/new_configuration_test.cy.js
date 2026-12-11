@@ -65,6 +65,10 @@ describe('Testing create new configuration from new integration', () => {
 describe('Testing creating new and editing configurations from integration overview', () => {
     function prep() {
         cy.visit('/integration/list');
+        cy.contains('#integration-table tbody td', /^journalpost$/)
+            .closest('tr')
+            .contains('button[aria-expanded="false"]', /^Vis mer$/)
+            .click();
     }
 
     beforeEach(() => {
@@ -79,9 +83,6 @@ describe('Testing creating new and editing configurations from integration overv
 
     it('should navigate to create new blank configuration form', () => {
         prep();
-        cy.get(
-            ':nth-child(3) > .navds-table__toggle-expand-cell > .navds-table__toggle-expand-button'
-        ).click();
         cy.get('#panel-1-new-configuration-button').click();
         cy.wait('@getArchiveTemplate');
         cy.get('#outgoing-form-panel').should('be.visible');
@@ -91,9 +92,6 @@ describe('Testing creating new and editing configurations from integration overv
     it('should navigate to create new configuration based on existing completed version', () => {
         prep();
 
-        cy.get(
-            ':nth-child(3) > .navds-table__toggle-expand-cell > .navds-table__toggle-expand-button'
-        ).click();
 
         cy.get('#completed-config-table #panel-1-action-toggle > button').click();
         cy.get('[data-testid="action-menu-content"]')
@@ -111,9 +109,6 @@ describe('Testing creating new and editing configurations from integration overv
 
     it('should navigate to edit existing configuration draft', () => {
         prep();
-        cy.get(
-            ':nth-child(3) > .navds-table__toggle-expand-cell > .navds-table__toggle-expand-button'
-        ).click();
         cy.get('#draft-config-table #panel-1-action-toggle > button').first().click();
         cy.get('[data-testid="action-menu-content"]').find('[data-testid="edit-draft"]').click();
         cy.get('#comment').should('contain.text', 'rediger denne konfig');

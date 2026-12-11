@@ -12,9 +12,9 @@ type Props = {
 
 export function TableToolbar({ start, end, footer }: Props) {
     return (
-        <VStack gap="4" className="table-toolbar">
+        <VStack gap="space-16" className="table-toolbar">
             {(start || end) && (
-                <HStack gap="8" justify="space-between">
+                <HStack gap="space-32" justify="space-between">
                     <HStack align="center" wrap={false}>
                         {start}
                     </HStack>

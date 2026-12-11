@@ -94,7 +94,7 @@ export const ConfigurationVersionsTable: React.FunctionComponent<ConfigurationTa
 
     if (!configs) {
         return (
-            <Box padding={'8'}>
+            <Box padding="space-32">
                 <Loader size="medium" title="Venter..." />
             </Box>
         );
@@ -126,7 +126,7 @@ export const ConfigurationVersionsTable: React.FunctionComponent<ConfigurationTa
                             <Table.Row key={i}>
                                 {completed && (
                                     <Table.DataCell>
-                                        <HStack gap="2" align={'center'}>
+                                        <HStack gap="space-8" align={'center'}>
                                             {config.version}
 
                                             {config.version === activeVersion && (
@@ -244,7 +244,7 @@ export const ConfigurationVersionsTable: React.FunctionComponent<ConfigurationTa
                     })}
                 </Table.Body>
             </Table>
-            <HStack justify={'center'} paddingBlock={'4 0'}>
+            <HStack justify={'center'} paddingBlock="space-16 space-0">
                 {configs?.totalElements && configs?.totalElements > rowsPerPage && (
                     <Pagination
                         page={page}

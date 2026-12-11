@@ -60,7 +60,7 @@ export function FilterDropdownMenu({
                     size="small"
                     className={`table-toolbar-button left ${numberOfActiveFilters ? 'toggled' : ''}`}
                 >
-                    <HStack gap="1" wrap={false}>
+                    <HStack gap="space-4" wrap={false}>
                         <FilterIcon aria-hidden fontSize="1.2rem" />
                         {triggerLabel}
                     </HStack>
@@ -79,7 +79,7 @@ export function FilterDropdownMenu({
                 >
                     <VStack>
                         <HGrid columns={2}>
-                            <VStack className="filter-menu-options" paddingBlock="0 4">
+                            <VStack className="filter-menu-options" paddingBlock="space-0 space-16">
                                 {sections.map((section) => (
                                     <FilterMenuButton
                                         key={section.id}
@@ -90,11 +90,11 @@ export function FilterDropdownMenu({
                                     />
                                 ))}
                             </VStack>
-                            <VStack padding="4" className="filter-menu-filters">
+                            <VStack padding="space-16" className="filter-menu-filters">
                                 {activeSection?.content}
                             </VStack>
                         </HGrid>
-                        <HStack className="filter-menu-actions" gap="4" justify="end" padding="2">
+                        <HStack className="filter-menu-actions" gap="space-16" justify="end" padding="space-8">
                             <Button
                                 variant="secondary"
                                 type="button"

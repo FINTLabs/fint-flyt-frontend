@@ -73,7 +73,7 @@ const DynamicStringValueComponent: React.FunctionComponent<Props> = forwardRef<
             key={absoluteKey}
             className={formStyles.inputFullWidth}
         >
-            <HStack gap="2" align="end" wrap={false} width="100%">
+            <HStack gap="space-8" align="end" wrap={false} width="100%">
                 <Textarea
                     id={absoluteKey}
                     className={`${formStyles.input} ${formStyles.inputFullWidth} ${dropClassName}`}
@@ -123,7 +123,7 @@ const DynamicStringValueComponent: React.FunctionComponent<Props> = forwardRef<
                 )}
             </HStack>
             {searchResult && (
-                <BodyShort size={'small'} style={{ padding: 'var(--a-spacing-1)' }}>
+                <BodyShort size={'small'} style={{ padding: 'var(--ax-space-4)' }}>
                     {searchResult}
                 </BodyShort>
             )}

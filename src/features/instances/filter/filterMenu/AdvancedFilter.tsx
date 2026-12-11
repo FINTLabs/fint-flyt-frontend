@@ -20,7 +20,7 @@ export default function AdvancedFilter() {
         setArrayValue(updateFilter, 'storageStatuses', value);
     };
     return (
-        <VStack gap="4" padding={'2'}>
+        <VStack gap="space-16" padding="space-8">
             <UNSAFE_Combobox
                 size={'small'}
                 label={t('advancedCard.combobox.label')}

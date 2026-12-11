@@ -124,7 +124,7 @@ const IntegrationPanel: React.FunctionComponent<Props> = (props: Props) => {
     };
 
     return (
-        <Box id={'integration-panel-container'} paddingBlock={'0 8'}>
+        <Box id={'integration-panel-container'} paddingBlock="space-0 space-32">
             <Modal
                 open={openDialog}
                 onClose={() => setOpenDialog(false)}
@@ -154,8 +154,8 @@ const IntegrationPanel: React.FunctionComponent<Props> = (props: Props) => {
                     </Button>
                 </Modal.Footer>
             </Modal>
-            <VStack gap="4">
-                <HStack gap="2" wrap={false} data-testid="active-configuration">
+            <VStack gap="space-16">
+                <HStack gap="space-8" wrap={false} data-testid="active-configuration">
                     {activeVersion === null ? (
                         <BodyShort>{t('noActiveConfig')}</BodyShort>
                     ) : (
@@ -170,12 +170,12 @@ const IntegrationPanel: React.FunctionComponent<Props> = (props: Props) => {
                     )}
                 </HStack>
 
-                <HGrid gap="6" columns={2}>
+                <HGrid gap="space-24" columns={2}>
                     <Box
                         id={'completed-config-table'}
-                        padding="4"
-                        background={'surface-subtle'}
-                        borderRadius="xlarge"
+                        padding="space-16"
+                        background={"neutral-soft"}
+                        borderRadius="12"
                         style={{ minHeight: '440px' }}
                     >
                         <Heading size="small" spacing>
@@ -193,9 +193,9 @@ const IntegrationPanel: React.FunctionComponent<Props> = (props: Props) => {
                     </Box>
                     <Box
                         id={'draft-config-table'}
-                        padding="4"
-                        background={'surface-subtle'}
-                        borderRadius="xlarge"
+                        padding="space-16"
+                        background={"neutral-soft"}
+                        borderRadius="12"
                         style={{ height: 'fit-content' }}
                     >
                         <Heading size="small" spacing>
@@ -212,7 +212,7 @@ const IntegrationPanel: React.FunctionComponent<Props> = (props: Props) => {
                         />
                     </Box>
                 </HGrid>
-                <HStack gap={'6'}>
+                <HStack gap="space-24">
                     <Box>
                         <Button
                             id={props.id + '-new-configuration-button'}

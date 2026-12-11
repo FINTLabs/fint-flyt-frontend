@@ -19,12 +19,12 @@ const OutgoingDataComponent: React.FunctionComponent<Props> = (props: Props) => 
     return (
         <Box
             id={'outgoing-form-panel'}
-            background={'surface-default'}
-            paddingInline="6"
-            paddingBlock='6 0'
-            borderRadius={'large'}
+            background={"default"}
+            paddingInline="space-24"
+            paddingBlock="space-24 space-0"
+            borderRadius={"8"}
             borderWidth="1"
-            borderColor={'border-subtle'}
+            borderColor={"neutral-subtle"}
             className={scrollStyles.mainPanel}
         >
             <Heading size={'small'} className={scrollStyles.fixed}>

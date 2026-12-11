@@ -8,7 +8,7 @@ export default function NameFilter() {
     });
     const { filters, updateFilter } = useValueConvertingFilters();
     return (
-        <VStack gap="4" padding="2">
+        <VStack gap="space-16" padding="space-8">
             <TextField
                 label={t('nameCard.name')}
                 size="small"

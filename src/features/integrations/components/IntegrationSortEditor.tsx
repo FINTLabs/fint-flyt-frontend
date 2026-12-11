@@ -33,9 +33,9 @@ export function IntegrationSortEditor({ sort, onChange }: Props) {
     }
 
     return (
-        <VStack gap="4" className="integration-sort-options">
+        <VStack gap="space-16" className="integration-sort-options">
             {criteria.map(({ orderBy, direction }, index) => (
-                <VStack gap="2" key={index}>
+                <VStack gap="space-8" key={index}>
                     <Select
                         label={t('sort.column', { priority: index + 1 })}
                         data-testid={`integration-sort-column-${index + 1}`}
@@ -67,7 +67,7 @@ export function IntegrationSortEditor({ sort, onChange }: Props) {
                         <option value="ascending">{t('sort.ascending')}</option>
                         <option value="descending">{t('sort.descending')}</option>
                     </Select>
-                    <HStack gap="2">
+                    <HStack gap="space-8">
                         {index > 0 && (
                             <Button
                                 aria-label={t('sort.moveUpCriterion', { priority: index + 1 })}
@@ -93,7 +93,7 @@ export function IntegrationSortEditor({ sort, onChange }: Props) {
                     </HStack>
                 </VStack>
             ))}
-            <VStack gap="2" align="start">
+            <VStack gap="space-8" align="start">
                 {available.length > 0 && (
                     <Button
                         type="button"

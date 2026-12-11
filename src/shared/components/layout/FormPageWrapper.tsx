@@ -11,12 +11,12 @@ const FormPageWrapper = ({ id, children }: FormWrapperProps) => {
         <Box
             id={id}
             marginInline={'auto'}
-            background={'surface-default'}
-            padding="6"
-            borderRadius={'large'}
+            background={"default"}
+            padding="space-24"
+            borderRadius={"8"}
             borderWidth="1"
-            borderColor={'border-subtle'}
-            maxWidth={'var(--a-breakpoint-md)'}
+            borderColor={"neutral-subtle"}
+            maxWidth={'var(--ax-breakpoint-md)'}
             width={'100%'}
         >
             {children}

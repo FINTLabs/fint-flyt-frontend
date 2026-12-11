@@ -23,7 +23,7 @@ const FieldArray: React.FunctionComponent<Props> = (props: Props) => {
     });
 
     const buttons = (
-        <HStack gap={'2'}>
+        <HStack gap="space-8">
             <RoundedAddOrRemoveButton
                 isAdd={true}
                 onClick={() => {
@@ -56,16 +56,16 @@ const FieldArray: React.FunctionComponent<Props> = (props: Props) => {
                 props.fromCollection ? (
                     <Box
                         key={field.id}
-                        background={'surface-default'}
-                        padding={'6'}
-                        borderRadius={'large'}
+                        background={"default"}
+                        padding="space-24"
+                        borderRadius={"8"}
                         borderWidth="2"
-                        borderColor={'border-subtle'}
+                        borderColor={"neutral-subtle"}
                         style={{ marginBottom: '16px' }}
                     >
                         <li
                             id={'list-item-' + index}
-                            style={{ paddingBottom: 'var(--a-spacing-3)' }}
+                            style={{ paddingBottom: 'var(--ax-space-12)' }}
                         >
                             {props.fieldComponentCreator(index, props.absoluteKey + '.' + index)}
                         </li>
@@ -74,7 +74,7 @@ const FieldArray: React.FunctionComponent<Props> = (props: Props) => {
                     <li
                         id={'list-item-' + index}
                         key={field.id}
-                        style={{ paddingBottom: 'var(--a-spacing-3)' }}
+                        style={{ paddingBottom: 'var(--ax-space-12)' }}
                     >
                         {props.fieldComponentCreator(index, props.absoluteKey + '.' + index)}
                     </li>

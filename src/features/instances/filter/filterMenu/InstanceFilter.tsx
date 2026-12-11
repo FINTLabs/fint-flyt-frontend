@@ -40,7 +40,7 @@ export default function InstanceFilter() {
     };
 
     return (
-        <VStack gap="4" padding={'2'}>
+        <VStack gap="space-16" padding="space-8">
             <TextField
                 label={t('fields.sourceAppInstanceId.label')}
                 size="small"

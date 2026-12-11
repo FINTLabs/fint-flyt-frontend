@@ -93,8 +93,8 @@ function TimeRangeFilter({ rangeKey }: { rangeKey: TimeRangeKey }) {
 
     return (
         <DatePicker {...datepickerProps}>
-            <VStack gap="4">
-                <HStack gap="4" justify="space-between">
+            <VStack gap="space-16">
+                <HStack gap="space-16" justify="space-between">
                     <DatePicker.Input {...fromInputProps} label={t('fromDate')} size="small" />
                     <TextField
                         label={t('fromTime')}
@@ -105,7 +105,7 @@ function TimeRangeFilter({ rangeKey }: { rangeKey: TimeRangeKey }) {
                         disabled={!selectedRange?.from}
                     />
                 </HStack>
-                <HStack gap="4">
+                <HStack gap="space-16">
                     <DatePicker.Input {...toInputProps} label={t('toDate')} size="small" />
                     <TextField
                         label={t('toTime')}
@@ -144,12 +144,12 @@ export default function TimeFilter() {
                 <Tabs.Tab value="modified" label={t('tabs.modified')} />
             </Tabs.List>
             <Tabs.Panel value="created">
-                <HStack padding="4">
+                <HStack padding="space-16">
                     <TimeRangeFilter rangeKey="created" />
                 </HStack>
             </Tabs.Panel>
             <Tabs.Panel value="modified">
-                <HStack padding="4">
+                <HStack padding="space-16">
                     <TimeRangeFilter rangeKey="modified" />
                 </HStack>
             </Tabs.Panel>

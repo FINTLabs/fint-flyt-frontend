@@ -155,14 +155,14 @@ export const NewIntegrationForm: React.FC = () => {
     return (
         <FormProvider {...methods}>
             <form onSubmit={methods.handleSubmit(onSubmit)}>
-                <VStack gap={'6'}>
+                <VStack gap="space-24">
                     <HStack justify={'space-between'}>
                         <Heading size={'small'}>{t('incoming')}</Heading>
                         {sourceApplication !== undefined &&
                             sourceApplication !== 0 &&
                             !availableForms && <Loader title={t('labels.loading')} />}
                     </HStack>
-                    <VStack gap={'4'} style={{ maxWidth: '40%' }}>
+                    <VStack gap="space-16" style={{ maxWidth: '40%' }}>
                         <Controller
                             rules={{ required: true }}
                             name={'sourceApplicationId'}
@@ -221,7 +221,7 @@ export const NewIntegrationForm: React.FC = () => {
                             )}
                         />
                     </VStack>
-                    <VStack gap={'3'} style={{ maxWidth: '40%' }}>
+                    <VStack gap="space-12" style={{ maxWidth: '40%' }}>
                         <Heading size={'small'}>{t('outgoing')}</Heading>
                         <input type="hidden" {...methods.register('destination')} />
                         <VStack id="destination">
@@ -243,7 +243,7 @@ export const NewIntegrationForm: React.FC = () => {
                             )}
                         </ErrorSummary>
                     )}
-                    <HStack id={'button-container'} gap={'6'} justify={'end'}>
+                    <HStack id={'button-container'} gap="space-24" justify={'end'}>
                         <Button
                             size={'small'}
                             id="form-settings-cancel-btn"

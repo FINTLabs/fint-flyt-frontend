@@ -83,7 +83,7 @@ export function TablePageProvider({
 
     return (
         <TablePageContext.Provider value={value}>
-            <VStack gap="4">
+            <VStack gap="space-16">
                 {error && <Alert variant="error">{error.message}</Alert>}
                 {children}
                 {paginationVariant === 'pages' && (

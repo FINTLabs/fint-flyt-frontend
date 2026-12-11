@@ -3,7 +3,7 @@ import React from 'react';
 
 export const Contact = () => {
     return (
-        <Box paddingInline={'12'} paddingBlock={'6'}>
+        <Box paddingInline="space-48" paddingBlock="space-24">
             <InlineMessage id={'support-contact'} status="info" size="medium">
                 Dersom det oppstår problemer, eller du har spørsmål som ikke blir besvart her kan du
                 ta kontakt med Novari support{' '}

@@ -197,12 +197,12 @@ const IncomingData: React.FunctionComponent<Props> = (props: Props) => {
         <Box
             id={'incoming-form-panel'}
             className={`incoming-form-panel ${scrollStyles.sidePanel}`}
-            background={'surface-default'}
-            paddingBlock={'4 0'}
+            background={"default"}
+            paddingBlock="space-16 space-0"
         >
-            <VStack gap={'2'} className={scrollStyles.fill}>
+            <VStack gap="space-8" className={scrollStyles.fill}>
                 <HStack align={'end'} justify={'space-between'} className={scrollStyles.fixed}>
-                    <HStack gap={'2'} align={'center'}>
+                    <HStack gap="space-8" align={'center'}>
                         <Heading level={'3'} size={'small'}>
                             {t('metadataPanel.header')}
                         </Heading>
@@ -210,7 +210,7 @@ const IncomingData: React.FunctionComponent<Props> = (props: Props) => {
                             {t('metadataPanel.help.metadata')}
                         </HelpText>
                     </HStack>
-                    <HStack gap={'1'} align={'center'}>
+                    <HStack gap="space-4" align={'center'}>
                         {availableVersions.some((av) => av.version > Number(version)) && (
                             <Tooltip content={t('metadataPanel.metadataWarning')}>
                                 <WarningTriangleIcon
@@ -242,7 +242,7 @@ const IncomingData: React.FunctionComponent<Props> = (props: Props) => {
                     </HStack>
                 </HStack>
                 <Box className={scrollStyles.scrollY}>
-                    <VStack gap={'2'}>
+                    <VStack gap="space-8">
                         {instanceElementMetadata && (
                             <MetadataContentWrapper
                                 id={'metadata-content-panel'}

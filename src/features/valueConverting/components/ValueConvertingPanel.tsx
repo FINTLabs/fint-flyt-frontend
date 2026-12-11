@@ -31,15 +31,15 @@ export const ValueConvertingPanel: React.FunctionComponent<Props> = ({
     return (
         <Box
             id={'value-converting-panel-' + id}
-            paddingBlock="8 12"
-            paddingInline="8 12"
-            background="surface-subtle"
-            borderRadius="medium"
-            marginBlock="0 12"
-            marginInline="10"
+            paddingBlock="space-32 space-48"
+            paddingInline="space-32 space-48"
+            background="neutral-soft"
+            borderRadius="4"
+            marginBlock="space-0 space-48"
+            marginInline="space-40"
         >
-            <VStack gap="6">
-                <HStack gap="12">
+            <VStack gap="space-24">
+                <HStack gap="space-48">
                     <VStack>
                         <Label textColor="subtle">{t('column.fromApplication')}</Label>
                         <BodyShort>{fromApplicationDisplayName}</BodyShort>
@@ -100,9 +100,9 @@ export const ValueConvertingPanel: React.FunctionComponent<Props> = ({
 
                 <Box
                     as="hr"
-                    borderColor="border-default"
+                    borderColor="neutral"
                     borderWidth="0 0 1 0"
-                    margin="0"
+                    margin="space-0"
                     width="100%"
                 />
 

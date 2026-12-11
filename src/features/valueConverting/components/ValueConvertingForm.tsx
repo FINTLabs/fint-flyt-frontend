@@ -209,8 +209,8 @@ export const ValueConvertingForm: React.FunctionComponent<Props> = (props: Props
         <FormPageWrapper>
             <FormProvider {...methods}>
                 <form onSubmit={methods.handleSubmit(onSubmit)}>
-                    <VStack gap={'6'}>
-                        <HStack gap={'2'} align="center">
+                    <VStack gap="space-24">
+                        <HStack gap="space-8" align="center">
                             <Heading size={'small'}>
                                 {props.isEdit
                                     ? t('editValueConverting')
@@ -244,7 +244,7 @@ export const ValueConvertingForm: React.FunctionComponent<Props> = (props: Props
                                 )}
                             />
                         </Box>
-                        <VStack gap={'6'} id={'from-to-container'} className={styles.inputDefault}>
+                        <VStack gap="space-24" id={'from-to-container'} className={styles.inputDefault}>
                             <Fieldset
                                 legend={
                                     <DisplayNameWithHelpText
@@ -373,7 +373,7 @@ export const ValueConvertingForm: React.FunctionComponent<Props> = (props: Props
                                         : undefined
                                 }
                                 fieldComponentCreator={(index: number, absoluteKey: string) => (
-                                    <HGrid columns={2} gap="5" key={index}>
+                                    <HGrid columns={2} gap="space-20" key={index}>
                                         <Controller
                                             rules={{
                                                 required: {
@@ -432,7 +432,7 @@ export const ValueConvertingForm: React.FunctionComponent<Props> = (props: Props
                                 }}
                             />
                         </Fieldset>
-                        <HStack justify={'end'} id={'button-container'} gap={'4'}>
+                        <HStack justify={'end'} id={'button-container'} gap="space-16">
                             <Button
                                 size={'small'}
                                 as={RouterLink}

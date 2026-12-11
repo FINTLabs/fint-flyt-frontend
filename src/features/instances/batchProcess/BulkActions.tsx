@@ -83,7 +83,7 @@ const BulkActions: FC<Props> = ({ onAlert }) => {
                         className={'table-toolbar-button'}
                         size={'small'}
                     >
-                        <HStack gap={'2'} wrap={false}>
+                        <HStack gap="space-8" wrap={false}>
                             {t('buttonText')}
                         </HStack>
                     </Button>

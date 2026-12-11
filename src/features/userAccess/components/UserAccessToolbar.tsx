@@ -15,7 +15,7 @@ export function UserAccessToolbar({ disabled, onEdit }: Props) {
     return (
         <TableToolbar
             end={
-                <HStack gap="2" align="center">
+                <HStack gap="space-8" align="center">
                     <Button
                         id="edit-toggle-btn"
                         size="small"

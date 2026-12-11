@@ -68,7 +68,7 @@ const DynamicStringOrSearchSelectValueComponent: React.FunctionComponent<Props> 
     }, [props.initialType, props.value, hasReferenceTemplate]);
 
     return (
-        <VStack ref={ref} gap={'1'} className={formStyles.inputFullWidth}>
+        <VStack ref={ref} gap="space-4" className={formStyles.inputFullWidth}>
             <SearchField
                 displayName={props.displayName}
                 description={props.description}

@@ -114,7 +114,7 @@ export function IntegrationToolbar({ sourceApplicationOptions, filters, sort, on
                                     }
                                 >
                                     <VStack
-                                        gap="1"
+                                        gap="space-4"
                                         className="integration-source-application-options"
                                         data-testid="source-application-options"
                                     >
@@ -156,7 +156,7 @@ export function IntegrationToolbar({ sourceApplicationOptions, filters, sort, on
                 />
             }
             footer={
-                <VStack gap="2">
+                <VStack gap="space-8">
                     {chips.length > 0 && (
                         <ActiveFilters
                             chips={chips}
@@ -171,7 +171,7 @@ export function IntegrationToolbar({ sourceApplicationOptions, filters, sort, on
                 </VStack>
             }
             end={
-                <HStack gap="2" align="center">
+                <HStack gap="space-8" align="center">
                     <Button
                         as={RouterLink}
                         to="/integration/new"

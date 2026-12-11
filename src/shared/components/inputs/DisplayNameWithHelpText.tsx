@@ -13,7 +13,7 @@ const DisplayNameWithHelpText: React.FunctionComponent<Props> = ({
     description,
 }) => {
     return (
-        <HStack gap="1" align="center">
+        <HStack gap="space-4" align="center">
             {displayName}
             {description && (
                 <HelpText className={formStyles.helpText} placement="top">

@@ -65,20 +65,20 @@ const PageTemplate = ({
 
     return (
         <Box
-            paddingInline={wide ? '8' : '32'}
+            paddingInline={wide ? 'space-32' : 'space-128'}
             maxWidth="100%"
             width="100%"
             height="100%"
             marginInline="auto"
-            marginBlock={noScroll ? '0' : '0 8'}
-            paddingBlock="8"
+            marginBlock={noScroll ? 'space-0' : 'space-0 space-32'}
+            paddingBlock="space-32"
             id={id + '-content'}
             className={noScroll ? scrollStyles.viewportFill : undefined}
             style={noScroll ? undefined : { minWidth: 'fit-content' }}
         >
             <VStack
                 id={id + '-content-stack'}
-                gap="6"
+                gap="space-24"
                 className={noScroll ? scrollStyles.fill : undefined}
             >
                 {!customHeading && (
@@ -88,7 +88,7 @@ const PageTemplate = ({
                             helperText={headingHelpTextKey && t(headingHelpTextKey)}
                         />
                         {headerButton && (
-                            <HStack gap="2" align="center">
+                            <HStack gap="space-8" align="center">
                                 <HeaderButton {...headerButton} label={t(headerButton.textKey)} />
                                 {headerButton.helpTextKey && (
                                     <HelpText placement="left">

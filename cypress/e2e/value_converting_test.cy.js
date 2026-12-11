@@ -23,9 +23,10 @@ describe('Testing value converting page', () => {
 
     it('should expand panel and show correct content', () => {
         prep();
-        cy.get(
-            '#table-row-0 > .navds-table__toggle-expand-cell > .navds-table__toggle-expand-button'
-        ).click();
+        cy.contains('#value-convertings-table td', /^dokumenttype til dokumenttype v1$/)
+            .closest('tr')
+            .contains('button[aria-expanded="false"]', /^Vis mer$/)
+            .click();
         cy.get('#value-converting-panel-0 h1').should('have.text', 'Konvertering(er)');
         cy.get('#value-converting-panel-0 table tbody tr').should('have.length', 3);
     });
@@ -36,7 +37,9 @@ describe('Testing value converting page', () => {
             'contain.text',
             'dokumenttype til dokumenttype v1'
         );
-        cy.get(':nth-child(3) > .navds-pagination__item').click();
+        cy.contains('nav button', /^1$/).should('have.attr', 'aria-current', 'true');
+        cy.contains('nav button', /^2$/).click();
+        cy.contains('nav button', /^2$/).should('have.attr', 'aria-current', 'true');
         cy.get('#table-row-0 > :nth-child(3)').should(
             'contain.text',
             'journalposttype til dokumenttype v1'

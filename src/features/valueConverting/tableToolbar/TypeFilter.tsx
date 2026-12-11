@@ -12,7 +12,7 @@ export default function TypeFilter() {
     const { filters, updateFilter } = useValueConvertingFilters();
 
     return (
-        <VStack gap="4" padding="2">
+        <VStack gap="space-16" padding="space-8">
             <Select
                 label={t('typeCard.fromType')}
                 size="small"
