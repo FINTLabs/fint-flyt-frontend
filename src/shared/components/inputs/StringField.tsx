@@ -1,8 +1,7 @@
 import { Textarea, TextField } from '@navikt/ds-react';
 import * as React from 'react';
 import { forwardRef } from 'react';
-import { ControllerFieldState } from 'react-hook-form';
-import { Noop } from 'react-hook-form/dist/types';
+import { ControllerFieldState, Noop } from 'react-hook-form';
 
 import DisplayNameWithHelpText from './DisplayNameWithHelpText';
 import formStyles from './formStyles.module.css';

@@ -1,8 +1,7 @@
 import { VStack } from '@navikt/ds-react';
 import * as React from 'react';
 import { forwardRef, useEffect, useRef, useState } from 'react';
-import { ControllerFieldState } from 'react-hook-form';
-import { Noop } from 'react-hook-form/dist/types';
+import { ControllerFieldState, Noop } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { IReferenceTemplate } from '../../../../types/FormTemplate';

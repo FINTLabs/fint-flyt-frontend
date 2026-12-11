@@ -1,8 +1,13 @@
 import { HStack } from '@navikt/ds-react';
 import * as React from 'react';
 import { ReactElement, useContext } from 'react';
-import { Controller, ControllerFieldState, FieldValues, useFormContext } from 'react-hook-form';
-import { ControllerRenderProps } from 'react-hook-form/dist/types/controller';
+import {
+    Controller,
+    ControllerFieldState,
+    ControllerRenderProps,
+    FieldValues,
+    useFormContext,
+} from 'react-hook-form';
 
 import { ConfigurationContext } from '../../../context/ConfigurationContext';
 import { EditingContext } from '../../../context/EditingContext';

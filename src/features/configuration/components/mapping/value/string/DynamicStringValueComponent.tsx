@@ -2,8 +2,7 @@ import { BodyShort, HStack, Textarea } from '@navikt/ds-react';
 import * as React from 'react';
 import { BaseSyntheticEvent, forwardRef, useEffect, useState } from 'react';
 import { useDrop } from 'react-dnd';
-import { ControllerFieldState } from 'react-hook-form';
-import { Noop } from 'react-hook-form/dist/types';
+import { ControllerFieldState, Noop } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import useResourceRepository from '../../../../../../shared/api/useResourceRepository';

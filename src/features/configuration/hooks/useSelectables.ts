@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useWatch } from 'react-hook-form';
-import { Control } from 'react-hook-form/dist/types/form';
+import { Control, useWatch } from 'react-hook-form';
 
 import { AdapterResponse } from '../../../shared/api/ApiAdapterContext';
 import useResourceRepository from '../../../shared/api/useResourceRepository';
