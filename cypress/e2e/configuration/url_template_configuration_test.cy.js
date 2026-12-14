@@ -71,7 +71,7 @@ describe('URL template in configuration', () => {
         beforeEach(() => {
             mockGenericResourceRepository();
             cy.intercept(
-                { method: 'GET', pathname: '**/api/intern/arkiv/template' },
+                { method: 'GET', pathname: '**/api/intern/konfigurasjoner/arkiv/template' },
                 { fixture: 'arkiv/templateWithUrlTemplateReferences.json' }
             ).as('getArchiveTemplateWithReferences');
             // IDs must follow referenceTemplate path (.../saksmappetype/{type}/{value}),

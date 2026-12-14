@@ -4,6 +4,7 @@ import {
     IConfiguration,
     IConfigurationPatch,
 } from '../../features/configuration/types/Configuration';
+import { IMappingTemplate } from '../../features/configuration/types/FormTemplate';
 import {
     IInstanceMetadataContent,
     IIntegrationMetadata,
@@ -175,6 +176,10 @@ export default function useIntegrationConfigurationRepository() {
     };
 
     // Configuration
+    const getArchiveTemplate = () => {
+        return get<IMappingTemplate>(API_URL, '/api/intern/konfigurasjoner/arkiv/template');
+    };
+
     const getConfigurations = (
         page: number,
         size: number,
@@ -234,6 +239,7 @@ export default function useIntegrationConfigurationRepository() {
         getIntegration,
         createIntegration,
         updateIntegration,
+        getArchiveTemplate,
         getConfigurations,
         getConfigurationById,
         createConfiguration,

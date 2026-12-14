@@ -252,7 +252,7 @@ export const mockGenericValueConvertingRepository = () => {
 
 export const mockGenericResourceRepository = () => {
     cy.intercept(
-        { method: 'GET', pathname: '**/api/intern/arkiv/template' },
+        { method: 'GET', pathname: '**/api/intern/konfigurasjoner/arkiv/template' },
         { fixture: 'arkiv/template.json' }
     ).as('getArchiveTemplate');
 
