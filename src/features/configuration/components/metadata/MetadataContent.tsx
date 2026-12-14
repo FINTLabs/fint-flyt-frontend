@@ -9,7 +9,7 @@ import {
     ValueType,
 } from '../../types/Metadata/IntegrationMetadata';
 import { DraggableTag } from '../dnd/DraggableTag';
-import styles from "./MetadataContent.module.css"
+import styles from './MetadataContent.module.css';
 
 interface Props {
     content: IInstanceMetadataContent;
@@ -51,11 +51,11 @@ const MetadataContent: React.FunctionComponent<Props> = ({
                 }
             )}
             {content.categories.length > 0 && (
-                <Accordion className={styles.accordion} size="small">
+                <Accordion className={styles.accordion} size="small" indent={false}>
                     {content.categories.map((category: IInstanceMetadataCategory) => (
                         <Accordion.Item key={'tagTree-' + category.displayName} defaultOpen>
-                            <Accordion.Header className={styles.accordion__header}>{category.displayName}</Accordion.Header>
-                            <Accordion.Content>
+                            <Accordion.Header>{category.displayName}</Accordion.Header>
+                            <Accordion.Content className={styles.content}>
                                 <MetadataContent
                                     content={category.content}
                                     keyToReferenceFunction={(key: string) =>

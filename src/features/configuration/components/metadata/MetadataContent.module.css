@@ -1,10 +1,14 @@
-
 .accordion {
     --ax-border-neutral-subtleA: var(--ax-bg-neutral-soft);
 }
 
 .accordion :global(.aksel-accordion__header) {
-    padding: var(--ax-space-4) var(--ax-space-0);
+    --ax-text-subtle: var(--novari-theme-purple-dark);
+    --ax-bg-moderateA: var(--novari-theme-purple-subtle);
+    --ax-bg-moderate-hoverA: var(--novari-theme-purple-20);
+    --ax-bg-strong-hover: var(--novari-theme-purple-dark);
+
+    padding: var(--ax-space-4) 0;
 }
 
 .accordion :global(.aksel-heading--small) {
@@ -12,10 +16,10 @@
     line-height: var(--ax-font-line-height-heading-xsmall);
 }
 
-.accordion :global(.aksel-accordion__content) {
-    padding: var(--ax-space-4) var(--ax-space-0) var(--ax-space-16) var(--ax-space-32);
+.content {
+    margin-inline: var(--ax-space-32) 0;
 }
 
-.accordion :global(.aksel-accordion__header:hover) {
-    text-decoration: none;
+.accordion [data-expanded='true'] > .content {
+    margin-block: var(--ax-space-4) var(--ax-space-8);
 }
