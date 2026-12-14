@@ -7,7 +7,7 @@ import {
     AdapterResponse,
     ApiAdapterContext,
 } from './ApiAdapterContext';
-import { IMappingTemplate } from '../../features/configuration/types/FormTemplate';
+
 const API_URL = import.meta.env.VITE_API_ARCH || '';
 
 export default function useResourceRepository() {
@@ -53,10 +53,6 @@ export default function useResourceRepository() {
             });
     };
 
-    const getArchiveTemplate = () => {
-        return get<IMappingTemplate>(API_URL, `/api/intern/arkiv/template`);
-    };
-
     return {
         getClasses,
         getSelectableKodeverkFormat,
@@ -64,6 +60,5 @@ export default function useResourceRepository() {
         getSelectables,
         getSak,
         search,
-        getArchiveTemplate,
     };
 }

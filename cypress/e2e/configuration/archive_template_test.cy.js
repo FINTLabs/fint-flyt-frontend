@@ -37,7 +37,7 @@ describe('Archive template endpoint', () => {
     });
 
     it('should show error when archive template request fails', () => {
-        cy.intercept('GET', '**/api/intern/arkiv/template', {
+        cy.intercept('GET', '**/api/intern/konfigurasjoner/arkiv/template', {
             statusCode: 500,
             body: { message: 'Internal Server Error' },
         }).as('getArchiveTemplateError');

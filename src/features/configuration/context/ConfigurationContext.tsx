@@ -1,8 +1,8 @@
 import { createContext, useEffect, useState } from 'react';
 
-import { IMappingTemplate } from '../types/FormTemplate';
-import useResourceRepository from '../../../shared/api/useResourceRepository';
+import useIntegrationConfigurationRepository from '../../../shared/api/useIntegrationConfigurationRepository';
 import { ContextProps } from '../../../shared/context/constants/interface';
+import { IMappingTemplate } from '../types/FormTemplate';
 
 type ConfigurationContextState = {
     completed: boolean;
@@ -27,7 +27,7 @@ const contextDefaultValues: ConfigurationContextState = {
 const ConfigurationContext = createContext<ConfigurationContextState>(contextDefaultValues);
 
 const ConfigurationProvider = ({ children }: ContextProps) => {
-    const { getArchiveTemplate } = useResourceRepository();
+    const { getArchiveTemplate } = useIntegrationConfigurationRepository();
 
     const [template, setTemplate] = useState<IMappingTemplate | undefined>();
     const [templateStatus, setTemplateStatus] = useState<'loading' | 'success' | 'error'>(
