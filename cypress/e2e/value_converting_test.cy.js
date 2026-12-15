@@ -46,7 +46,7 @@ describe('Testing value converting page', () => {
         );
     });
 
-    it('should keep converting map disabled until from and to fields are filled', () => {
+    it('should enable adding rows when selections are filled and require a row to save', () => {
         prep();
         cy.get('#new-button').click();
         cy.get('#add-icon').should('be.disabled');
@@ -60,6 +60,10 @@ describe('Testing value converting page', () => {
 
         cy.get('#toTypeId').select('filformat');
         cy.get('#add-icon').should('not.be.disabled');
+
+        cy.get('#displayName').type('testkonvertering', { delay: 0 });
+        cy.get('#submit-button').click();
+        cy.get('#valueconverting').should('contain.text', 'Det kreves minst én konvertering');
     });
 
     it('Empty select option should be disabled before and after a value is chosen', () => {
@@ -68,6 +72,55 @@ describe('Testing value converting page', () => {
         cy.get('#fromApplicationId option[value=""]').should('be.disabled');
         cy.get('#fromApplicationId').select('1');
         cy.get('#fromApplicationId option[value=""]').should('be.disabled');
+    });
+
+    it('should use the choices and input dependency from the template response', () => {
+        cy.fixture('valueconverting/template.json').then((template) => {
+            template.to.type.selectables[1] = { displayName: 'Fritekst', value: 'free-text' };
+            template.conversions.to.inputOverride.value = 'free-text';
+            cy.intercept('GET', '**/api/intern/value-convertings/template', template).as(
+                'customTemplate'
+            );
+        });
+
+        prep();
+        cy.get('#new-button').click();
+        cy.wait('@customTemplate');
+        cy.get('#fromApplicationId').select('1');
+        cy.get('#fromTypeId').select('mediatype');
+        cy.get('#toApplicationId').select('fylkesrad');
+        cy.get('#toTypeId').select('Fritekst');
+        cy.get('#add-icon').click();
+        cy.get('textarea[id="convertingArray.0.to"]').should('be.visible');
+    });
+
+    it('should save an edit with the existing name and a source application missing from the lookup', () => {
+        cy.intercept('GET', '**/authorization/sourceapplications', [
+            { id: 1, displayName: 'Kildeapplikasjon 1', available: true },
+        ]);
+        cy.intercept('PUT', '**/value-convertings/1', { fixture: 'postFixture.json' }).as(
+            'putValueConverting'
+        );
+
+        prep();
+        cy.get('#table-row-0 #value-converting-1-action-toggle > button').click();
+        cy.get('[data-testid="action-menu-content"]').contains('Rediger').click();
+        cy.wait('@getValueConvertingTemplate');
+        cy.get('#displayName').should('have.value', 'dokumenttype til dokumenttype v1');
+        cy.get('#fromApplicationId').should('have.value', '2');
+        cy.get('textarea[id="convertingArray.0.to"]').should(
+            'have.value',
+            'kodeverk/format/systemid/M2V'
+        );
+        cy.get('#submit-button').click();
+        cy.wait('@putValueConverting')
+            .its('request.body')
+            .should('include', {
+                fromApplicationId: 2,
+                displayName: 'dokumenttype til dokumenttype v1',
+            })
+            .its('convertingMap')
+            .should('deep.equal', { test: 'kodeverk/format/systemid/M2V' });
     });
 
     it('should open and fill new converting form', () => {

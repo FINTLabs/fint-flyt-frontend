@@ -30,10 +30,6 @@ export default function useResourceRepository() {
         return get<ApiSelectableResource[]>(API_URL, url, config);
     };
 
-    const getSelectableKodeverkFormat = () => {
-        return get<ApiSelectableResource[]>(API_URL, '/api/intern/arkiv/kodeverk/format');
-    };
-
     const getSak = (caseYear: number | string, id: number | string) => {
         return get(API_URL, `/api/intern/arkiv/saker/${caseYear}/${id}/tittel`, {
             timeout: 10000,
@@ -55,7 +51,6 @@ export default function useResourceRepository() {
 
     return {
         getClasses,
-        getSelectableKodeverkFormat,
         getResource,
         getSelectables,
         getSak,
