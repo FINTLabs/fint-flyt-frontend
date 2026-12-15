@@ -37,20 +37,24 @@ export default function useResourceRepository() {
         });
     };
 
-    // Resolves undefined when nothing matched (404). Other errors, such as 502/504 when the archive fails, reject.
+    // Resolves undefined only when nothing matched (404). Other errors, such as 502/504 when the archive fails, and
+    // a success without a usable value (empty or unreadable body), reject.
     const search = (source: Source): Promise<{ value: string } | undefined> => {
-        return get<{ value: string }>(API_URL, source.url, source.config)
-            .then<{ value: string } | undefined>(
-                (
-                    response: AdapterResponse<{ value: string } | undefined>
-                ): { value: string } | undefined => response.data
-            )
-            .catch((err: ProblemDetail) => {
+        return get<unknown>(API_URL, source.url, source.config).then(
+            (response: AdapterResponse<unknown>): { value: string } => {
+                const value = (response.data as { value?: unknown } | null)?.value;
+                if (typeof value !== 'string' || value.trim() === '') {
+                    throw new Error(`Search response from ${source.url} has no value`);
+                }
+                return { value };
+            },
+            (err: ProblemDetail) => {
                 if (err?.status === 404) {
                     return undefined;
                 }
                 throw err;
-            });
+            }
+        );
     };
 
     return {
