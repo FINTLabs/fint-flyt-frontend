@@ -109,13 +109,15 @@ const DynamicStringValueComponent: React.FunctionComponent<Props> = forwardRef<
                     <SearchButton
                         onClick={() => {
                             if (props.search?.source) {
-                                ResourceRepository.search(props.search.source).then(
-                                    (result: { value: string } | undefined) => {
+                                ResourceRepository.search(props.search.source)
+                                    .then((result: { value: string } | undefined) => {
                                         setSearchResult(
                                             'Søkeresultat: ' + (result?.value ?? 'Ingen treff')
                                         );
-                                    }
-                                );
+                                    })
+                                    .catch(() => {
+                                        setSearchResult('Søket feilet. Prøv igjen senere.');
+                                    });
                             }
                         }}
                     />
