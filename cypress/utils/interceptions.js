@@ -217,6 +217,10 @@ export const mockGenericConfigurationRepository = () => {
 };
 
 export const mockGenericValueConvertingRepository = () => {
+    cy.intercept('GET', '**/api/intern/value-convertings/template', {
+        fixture: 'valueconverting/template.json',
+    }).as('getValueConvertingTemplate');
+
     cy.fixture('valueconverting/valueconvertingsWithMaps.json').then((fixture) => {
         cy.intercept({ method: 'GET', pathname: '**/value-convertings' }, (req) => {
             const page = Number(req.query.page ?? 0);

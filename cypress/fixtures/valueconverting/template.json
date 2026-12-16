@@ -1,0 +1,111 @@
+{
+    "translationKeyPrefix": "pages.valueConverting",
+    "name": {
+        "key": "displayName",
+        "labelKey": "displayName",
+        "required": true,
+        "unique": true,
+        "allowUnchangedOnEdit": true
+    },
+    "from": {
+        "labelKey": "from",
+        "helpKey": "help.from",
+        "application": {
+            "key": "fromApplicationId",
+            "labelKey": "fromApplicationId",
+            "required": true,
+            "emptyOptionLabelKey": "selectOption",
+            "optionSource": {
+                "type": "AUTHORIZED_SOURCE_APPLICATIONS",
+                "availableOnly": true,
+                "retainCurrentOnEdit": true,
+                "useIdWhenCurrentNotFound": true
+            }
+        },
+        "type": {
+            "key": "fromTypeId",
+            "labelKey": "fromTypeId",
+            "required": true,
+            "emptyOptionLabelKey": "selectOption",
+            "selectables": [
+                {
+                    "displayName": "Mediatype",
+                    "value": "mediatype"
+                },
+                {
+                    "displayName": "Tekst",
+                    "value": "text"
+                }
+            ]
+        }
+    },
+    "to": {
+        "labelKey": "to",
+        "helpKey": "help.to",
+        "application": {
+            "key": "toApplicationId",
+            "labelKey": "toApplicationId",
+            "required": true,
+            "selectables": [
+                {
+                    "displayName": "Arkivsystem",
+                    "value": "fylkesrad"
+                }
+            ]
+        },
+        "type": {
+            "key": "toTypeId",
+            "labelKey": "toTypeId",
+            "required": true,
+            "emptyOptionLabelKey": "selectOption",
+            "selectables": [
+                {
+                    "displayName": "Filformat",
+                    "value": "filformat"
+                },
+                {
+                    "displayName": "Tekst",
+                    "value": "text"
+                }
+            ]
+        }
+    },
+    "conversions": {
+        "key": "convertingArray",
+        "payloadKey": "convertingMap",
+        "labelKey": "convertingMap",
+        "helpKey": "help.convertingMap",
+        "disabledHelpKey": "help.convertingMapDisabled",
+        "enableRowChangesWhenAllSet": [
+            "fromApplicationId",
+            "fromTypeId",
+            "toApplicationId",
+            "toTypeId"
+        ],
+        "minItems": 1,
+        "from": {
+            "key": "from",
+            "labelKey": "from",
+            "required": true,
+            "input": {
+                "type": "TEXTAREA"
+            }
+        },
+        "to": {
+            "key": "to",
+            "labelKey": "to",
+            "required": true,
+            "input": {
+                "type": "SEARCH_SELECT",
+                "optionsUrl": "/api/intern/arkiv/kodeverk/format"
+            },
+            "inputOverride": {
+                "field": "toTypeId",
+                "value": "text",
+                "input": {
+                    "type": "TEXTAREA"
+                }
+            }
+        }
+    }
+}

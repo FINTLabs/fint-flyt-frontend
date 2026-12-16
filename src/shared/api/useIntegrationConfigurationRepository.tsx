@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useCallback, useContext } from 'react';
 
 import {
     IConfiguration,
@@ -12,6 +12,7 @@ import {
 import { IntegrationSort } from '../../features/integrations/integrationSort';
 import { IIntegration, IIntegrationPatch } from '../../features/newIntegration/types/Integration';
 import { IValueConverting } from '../../features/valueConverting/types/ValueConverting';
+import { ValueConvertingTemplate } from '../../features/valueConverting/types/ValueConvertingTemplate';
 import { Page } from '../types/TableTypes';
 import { toApiSortDirection } from '../util/tableUtil';
 import { ApiAdapterContext } from './ApiAdapterContext';
@@ -49,6 +50,14 @@ export default function useIntegrationConfigurationRepository() {
     const { get, post, put, deleteFetch, patch } = useContext(ApiAdapterContext);
 
     // Value Convertings
+    const getValueConvertingTemplate = useCallback(
+        (signal?: AbortSignal) =>
+            get<ValueConvertingTemplate>(API_URL, '/api/intern/value-convertings/template', {
+                signal,
+            }),
+        [get]
+    );
+
     const getValueConvertings = ({
         page,
         size,
@@ -225,6 +234,7 @@ export default function useIntegrationConfigurationRepository() {
     };
 
     return {
+        getValueConvertingTemplate,
         getValueConvertings,
         getValueConverting,
         createValueConverting,
