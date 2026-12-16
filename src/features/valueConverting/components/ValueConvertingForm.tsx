@@ -53,6 +53,12 @@ type IValueConvertingFormData = Omit<IValueConverting, 'convertingMap' | 'fromAp
     convertingArray: { from: string; to: string }[];
 };
 
+const textTypeId = 'text';
+
+function allowsFromType(fromTypeId: string, toTypeId?: string) {
+    return fromTypeId !== 'mediatype' || toTypeId === 'filformat';
+}
+
 function toFormData(
     valueConverting: IValueConverting,
     conversions: ValueConvertingTemplate['conversions']
@@ -61,6 +67,7 @@ function toFormData(
     return {
         ...fields,
         fromApplicationId: String(fields.fromApplicationId),
+        fromTypeId: allowsFromType(fields.fromTypeId, fields.toTypeId) ? fields.fromTypeId : '',
         [conversions.key]: Object.entries(conversionMap).map(([from, to]) => ({
             [conversions.from.key]: from,
             [conversions.to.key]: to,
@@ -156,9 +163,6 @@ function ValueConvertingTemplateForm({
     const { getSelectables } = useResourceRepository();
     const { getAllSourceApplications } = useContext(AuthorizationContext);
     const { t } = useTranslation('translations', { keyPrefix: template.translationKeyPrefix });
-    const { t: tConfiguration } = useTranslation('translations', {
-        keyPrefix: 'pages.configuration.label',
-    });
     const { name, from, to, conversions, targetTypes } = template;
     const [sourceApplications, setSourceApplications] = useState<ISourceApplication[]>([]);
     const [lookupOptions, setLookupOptions] = useState<Record<string, ISelectable[]>>({});
@@ -285,18 +289,23 @@ function ValueConvertingTemplateForm({
     };
 
     function getOptions({ optionSource, selectables, key }: ValueConvertingSelectField) {
+        if (key === from.type.key) {
+            return (selectables ?? []).filter(({ value }) => allowsFromType(value, targetTypeId));
+        }
         if (targetTypes && key === to.type.key) {
-            if (targetTypeId && targetTypeId === existingValueConverting?.toTypeId && !targetType) {
-                return [
-                    ...targetTypes,
-                    {
-                        value: targetTypeId,
-                        displayName:
-                            targetTypeId === 'text' ? tConfiguration('customValue') : targetTypeId,
-                    },
-                ];
+            const options: ISelectable[] = [...targetTypes];
+            const textOption = selectables?.find(({ value }) => value === textTypeId);
+            if (textOption && !options.some(({ value }) => value === textTypeId)) {
+                options.push(textOption);
             }
-            return targetTypes;
+            if (
+                targetTypeId &&
+                targetTypeId === existingValueConverting?.toTypeId &&
+                !options.some(({ value }) => value === targetTypeId)
+            ) {
+                options.push({ value: targetTypeId, displayName: targetTypeId });
+            }
+            return options;
         }
         if (optionSource?.type !== 'AUTHORIZED_SOURCE_APPLICATIONS') return selectables ?? [];
 
@@ -331,18 +340,19 @@ function ValueConvertingTemplateForm({
                     <SelectField
                         {...field}
                         onChange={(value) => {
-                            if (
-                                targetTypes &&
-                                select.key === to.type.key &&
-                                value !== field.value
-                            ) {
-                                methods.getValues(conversions.key)?.forEach((_, index) => {
-                                    methods.setValue(
-                                        `${conversions.key}.${index}.${conversions.to.key}`,
-                                        '',
-                                        { shouldDirty: true }
-                                    );
-                                });
+                            if (select.key === to.type.key && value !== field.value) {
+                                if (!allowsFromType(methods.getValues(from.type.key), value)) {
+                                    methods.setValue(from.type.key, '', { shouldDirty: true });
+                                }
+                                if (targetTypes) {
+                                    methods.getValues(conversions.key)?.forEach((_, index) => {
+                                        methods.setValue(
+                                            `${conversions.key}.${index}.${conversions.to.key}`,
+                                            '',
+                                            { shouldDirty: true }
+                                        );
+                                    });
+                                }
                             }
                             field.onChange(value);
                         }}
@@ -377,7 +387,11 @@ function ValueConvertingTemplateForm({
                         displayName: t(rowField.labelKey),
                         fullWidth: true,
                     };
-                    if (rowField.key === conversions.to.key && targetTypes) {
+                    if (
+                        rowField.key === conversions.to.key &&
+                        targetTypes &&
+                        targetTypeId !== textTypeId
+                    ) {
                         return (
                             <ArchiveTargetField
                                 key={targetTypeId}
@@ -390,7 +404,6 @@ function ValueConvertingTemplateForm({
                                 target={targetType}
                                 targetTypes={targetTypes}
                                 sharedOptions={sharedOptions}
-                                legacyText={targetTypeId === 'text'}
                             />
                         );
                     }

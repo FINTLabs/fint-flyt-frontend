@@ -53,7 +53,7 @@ describe('Testing value converting page', () => {
 
         cy.get('#fromApplicationId').select('1');
         cy.get('#add-icon').should('be.disabled');
-        cy.get('#fromTypeId').select('mediatype');
+        cy.get('#fromTypeId').select('text');
         cy.get('#add-icon').should('be.disabled');
         cy.get('#toApplicationId').select('fylkesrad');
         cy.get('#add-icon').should('be.disabled');
@@ -87,7 +87,7 @@ describe('Testing value converting page', () => {
         cy.get('#new-button').click();
         cy.wait('@customTemplate');
         cy.get('#fromApplicationId').select('1');
-        cy.get('#fromTypeId').select('mediatype');
+        cy.get('#fromTypeId').select('text');
         cy.get('#toApplicationId').select('fylkesrad');
         cy.get('#toTypeId').select('Fritekst');
         cy.get('#add-icon').click();
@@ -128,9 +128,9 @@ describe('Testing value converting page', () => {
         cy.get('#new-button').click();
         cy.get('#displayName').type('testkonvertering', { delay: 0 });
         cy.get('#fromApplicationId').select('1');
-        cy.get('#fromTypeId').select('mediatype');
         cy.get('#toApplicationId').select('fylkesrad');
         cy.get('#toTypeId').select('filformat');
+        cy.get('#fromTypeId').select('mediatype');
         cy.get('#add-icon').click();
         cy.get('#convertingArray\\.0\\.from').type('test');
 
@@ -165,9 +165,9 @@ describe('Testing value converting page', () => {
         cy.get('#new-button').click();
         cy.get('#displayName').type('testkonvertering', { delay: 0 });
         cy.get('#fromApplicationId').select('1');
-        cy.get('#fromTypeId').select('mediatype');
         cy.get('#toApplicationId').select('fylkesrad');
         cy.get('#toTypeId').select('filformat');
+        cy.get('#fromTypeId').select('mediatype');
         cy.get('#add-icon').click();
         cy.get('#convertingArray\\.0\\.from').type('test');
         cy.get('#convertingArray\\.0\\.to').click().type('doc').type('{downArrow}').type('{enter}');
@@ -267,6 +267,9 @@ describe('Value converting with archive resource types', () => {
                     archiveType('avskrivningsmate', 'Avskrivningsmåte', {
                         selectables: [{ displayName: '[BU] Besvart med brev', value: 'BU' }],
                     }),
+                    archiveType('filformat', 'Filformat', {
+                        selectablesSources: [{ urlTemplate: 'api/intern/arkiv/kodeverk/format' }],
+                    }),
                     archiveType('klassifikasjonssystem', 'Klassifikasjonssystem', {
                         selectablesSources: [
                             { urlTemplate: 'api/intern/arkiv/kodeverk/klassifikasjonssystem' },
@@ -298,13 +301,31 @@ describe('Value converting with archive resource types', () => {
         cy.wait('@getArchiveTargetTemplate');
         cy.get('#displayName').type('Ny arkivkonvertering');
         cy.get('#fromApplicationId').select('1');
-        cy.get('#fromTypeId').select('mediatype');
         cy.get('#toApplicationId').select('fylkesrad');
-        cy.get('#toTypeId option[value="text"]').should('not.exist');
         cy.get('#toTypeId').select(targetType);
+        cy.get('#fromTypeId').select('text');
         cy.get('#add-icon').click();
         cy.get('#convertingArray\\.0\\.from').type('kildeverdi');
     }
+
+    it('should clear mediatype when leaving filformat and save plain text without a resource', () => {
+        openNewConversion('filformat');
+        cy.get('#fromTypeId').select('mediatype');
+        cy.get('#toTypeId').select('text');
+        cy.get('#fromTypeId option[value="mediatype"]').should('not.exist');
+        cy.get('#fromTypeId').should('have.prop', 'value', '');
+        cy.get('#add-icon').should('be.disabled');
+        cy.get('#convertingArray\\.0\\.from').should('have.value', 'kildeverdi');
+
+        cy.get('#fromTypeId').select('text');
+        cy.get('textarea[id="convertingArray.0.to"]').type('Fritekst');
+        cy.get('#submit-button').click();
+        cy.wait('@postValueconverting').its('request.body').should((body) => {
+            expect(body.fromTypeId).to.equal('text');
+            expect(body.toTypeId).to.equal('text');
+            expect(body.convertingMap).to.deep.equal({ kildeverdi: 'Fritekst' });
+        });
+    });
 
     it('should build, save and reopen a FINT URL with the archive template builder', () => {
         const referenceUrl = 'https://api.felleskomponent.no/arkiv/noark/arkivdel/systemid/ABCDE';
@@ -325,7 +346,7 @@ describe('Value converting with archive resource types', () => {
                 id: 1,
                 displayName: 'Ny arkivkonvertering',
                 fromApplicationId: 1,
-                fromTypeId: 'mediatype',
+                fromTypeId: 'text',
                 toApplicationId: 'fylkesrad',
                 toTypeId: 'arkivdel',
                 convertingMap: { kildeverdi: referenceUrl },
@@ -371,7 +392,7 @@ describe('Value converting with archive resource types', () => {
         });
     });
 
-    it('should edit a legacy text conversion as a custom value with its original type ID', () => {
+    it('should edit a saved text conversion with its original type ID', () => {
         cy.intercept('PUT', '**/value-convertings/1', { fixture: 'postFixture.json' }).as(
             'putLegacyConversion'
         );
@@ -379,9 +400,9 @@ describe('Value converting with archive resource types', () => {
         cy.get('#table-row-0 #value-converting-1-action-toggle > button').click();
         cy.get('[data-testid="action-menu-content"]').contains('Rediger').click();
         cy.wait('@getArchiveTargetTemplate');
-        cy.get('#toTypeId option:checked').should('have.text', 'Egendefinert verdi');
-        cy.get(targetInput + '-custom').should('have.value', 'kodeverk/format/systemid/M2V');
-        cy.get(targetInput + '-custom')
+        cy.get('#toTypeId option:checked').should('have.text', 'Tekst');
+        cy.get('textarea[id="convertingArray.0.to"]')
+            .should('have.value', 'kodeverk/format/systemid/M2V')
             .clear()
             .type('Oppdatert fritekst');
         cy.get('#submit-button').click();

@@ -23,7 +23,6 @@ type Props = {
     target?: ArchiveTargetType;
     targetTypes: ArchiveTargetType[];
     sharedOptions: ISelectable[];
-    legacyText: boolean;
 };
 
 const customMode = '$customValue';
@@ -39,7 +38,6 @@ export default function ArchiveTargetField({
     target,
     targetTypes,
     sharedOptions,
-    legacyText,
 }: Props) {
     const { t } = useTranslation('translations', { keyPrefix: 'pages.configuration.label' });
     const [mode, setMode] = useState<Mode>();
@@ -62,11 +60,9 @@ export default function ArchiveTargetField({
     const referenceTemplate = target?.selection.referenceTemplate;
     const activeMode =
         mode ??
-        (legacyText
-            ? 'DYNAMIC'
-            : lookupReferences.length && value && lookupReferences.some((key) => !lookupValues[key])
-              ? 'SELECT'
-              : resolveSelectableInputType(undefined, value, selectables, referenceTemplate));
+        (lookupReferences.length && value && lookupReferences.some((key) => !lookupValues[key])
+            ? 'SELECT'
+            : resolveSelectableInputType(undefined, value, selectables, referenceTemplate));
 
     return (
         <VStack gap="space-4">
