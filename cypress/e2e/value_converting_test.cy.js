@@ -235,3 +235,161 @@ describe('Testing value converting page', () => {
         cy.get('#value-convertings-table thead').should('contain', 'Opprettet');
     });
 });
+
+describe('Value converting with archive resource types', () => {
+    const classificationSystemId =
+        'https://api.felleskomponent.no/arkiv/noark/klassifikasjonssystem/systemid/1';
+    const targetInput = '#convertingArray\\.0\\.to';
+
+    const archiveType = (value, displayName, selection, archiveFieldKey = value) => ({
+        value,
+        displayName,
+        archiveFieldKey,
+        selection: { type: 'DYNAMIC_STRING_OR_SEARCH_SELECT', ...selection },
+    });
+
+    beforeEach(() => {
+        mockGenericAuthorizationRepository();
+        mockGenericValueConvertingRepository();
+        mockGenericResourceRepository();
+        cy.fixture('valueconverting/template.json').then((template) => {
+            cy.intercept('GET', '**/api/intern/value-convertings/template', {
+                ...template,
+                targetTypes: [
+                    archiveType('arkivdel', 'Arkivdel', {
+                        selectablesSources: [{ urlTemplate: 'api/intern/arkiv/kodeverk/arkivdel' }],
+                        referenceTemplate: {
+                            urlTemplate:
+                                'https://api.felleskomponent.no/arkiv/noark/arkivdel/{identifierType}/{identifierValue}',
+                            identifierTypes: ['systemid'],
+                        },
+                    }),
+                    archiveType('avskrivningsmate', 'Avskrivningsmåte', {
+                        selectables: [{ displayName: '[BU] Besvart med brev', value: 'BU' }],
+                    }),
+                    archiveType('klassifikasjonssystem', 'Klassifikasjonssystem', {
+                        selectablesSources: [
+                            { urlTemplate: 'api/intern/arkiv/kodeverk/klassifikasjonssystem' },
+                        ],
+                    }),
+                    archiveType(
+                        'klasse',
+                        'KlasseID',
+                        {
+                            selectablesSources: [
+                                {
+                                    urlTemplate: 'api/intern/arkiv/kodeverk/klasse',
+                                    valueRefPerRequestParamKey: {
+                                        klassifikasjonssystemLink: 'klassifikasjonssystem',
+                                    },
+                                },
+                            ],
+                        },
+                        'klasseId'
+                    ),
+                ],
+            }).as('getArchiveTargetTemplate');
+        });
+    });
+
+    function openNewConversion(targetType) {
+        cy.visit('/valueconverting');
+        cy.get('#new-button').click();
+        cy.wait('@getArchiveTargetTemplate');
+        cy.get('#displayName').type('Ny arkivkonvertering');
+        cy.get('#fromApplicationId').select('1');
+        cy.get('#fromTypeId').select('mediatype');
+        cy.get('#toApplicationId').select('fylkesrad');
+        cy.get('#toTypeId option[value="text"]').should('not.exist');
+        cy.get('#toTypeId').select(targetType);
+        cy.get('#add-icon').click();
+        cy.get('#convertingArray\\.0\\.from').type('kildeverdi');
+    }
+
+    it('should build, save and reopen a FINT URL with the archive template builder', () => {
+        const referenceUrl = 'https://api.felleskomponent.no/arkiv/noark/arkivdel/systemid/ABCDE';
+        openNewConversion('arkivdel');
+        cy.get(targetInput).click();
+        cy.contains('[role="option"]', 'Verdikonvertering').should('not.exist');
+        cy.contains('[role="option"]', 'Sett sammen referanse med ID').click();
+        cy.get(targetInput + '-identifier-value').type('ABCDE');
+        cy.get('#submit-button').click();
+        cy.wait('@postValueconverting')
+            .its('request.body')
+            .should((body) => {
+                expect(body.toTypeId).to.equal('arkivdel');
+                expect(body.convertingMap).to.deep.equal({ kildeverdi: referenceUrl });
+            });
+        cy.intercept('GET', '**/value-convertings/1', {
+            body: {
+                id: 1,
+                displayName: 'Ny arkivkonvertering',
+                fromApplicationId: 1,
+                fromTypeId: 'mediatype',
+                toApplicationId: 'fylkesrad',
+                toTypeId: 'arkivdel',
+                convertingMap: { kildeverdi: referenceUrl },
+            },
+        });
+        cy.get('#table-row-0 #value-converting-1-action-toggle > button').click();
+        cy.get('[data-testid="action-menu-content"]').contains('Rediger').click();
+        cy.get(targetInput + '-identifier-value').should('have.value', 'ABCDE');
+    });
+
+    it('should show static choices, clear the previous target on type change and use a dependent lookup', () => {
+        cy.intercept('GET', '**/arkiv/kodeverk/klassifikasjonssystem', {
+            body: [{ displayName: 'Testsystem', id: classificationSystemId }],
+        });
+        cy.intercept(
+            {
+                method: 'GET',
+                pathname: '**/arkiv/kodeverk/klasse',
+                query: { klassifikasjonssystemLink: classificationSystemId },
+            },
+            { body: [{ displayName: 'Testklasse', id: 'T01' }] }
+        ).as('getDependentClasses');
+
+        openNewConversion('avskrivningsmate');
+        cy.get(targetInput).click();
+        cy.contains('[role="option"]', 'Besvart med brev').click();
+        cy.get(targetInput).click();
+        cy.contains('[role="option"]', 'Nullstill feltet').click();
+        cy.get(targetInput).should('have.value', '');
+        cy.get(targetInput).click();
+        cy.contains('[role="option"]', 'Egendefinert verdi').click();
+        cy.get(targetInput + '-custom').type('Midlertidig verdi');
+        cy.get('#toTypeId').select('klasse');
+        cy.get('#convertingArray\\.0\\.from').should('have.value', 'kildeverdi');
+        cy.get(targetInput + '-klassifikasjonssystem').click();
+        cy.contains('[role="option"]', 'Testsystem').click();
+        cy.wait('@getDependentClasses');
+        cy.get(targetInput).click();
+        cy.contains('[role="option"]', 'Testklasse').click();
+        cy.get('#submit-button').click();
+        cy.wait('@postValueconverting').its('request.body.convertingMap').should('deep.equal', {
+            kildeverdi: 'T01',
+        });
+    });
+
+    it('should edit a legacy text conversion as a custom value with its original type ID', () => {
+        cy.intercept('PUT', '**/value-convertings/1', { fixture: 'postFixture.json' }).as(
+            'putLegacyConversion'
+        );
+        cy.visit('/valueconverting');
+        cy.get('#table-row-0 #value-converting-1-action-toggle > button').click();
+        cy.get('[data-testid="action-menu-content"]').contains('Rediger').click();
+        cy.wait('@getArchiveTargetTemplate');
+        cy.get('#toTypeId option:checked').should('have.text', 'Egendefinert verdi');
+        cy.get(targetInput + '-custom').should('have.value', 'kodeverk/format/systemid/M2V');
+        cy.get(targetInput + '-custom')
+            .clear()
+            .type('Oppdatert fritekst');
+        cy.get('#submit-button').click();
+        cy.wait('@putLegacyConversion')
+            .its('request.body')
+            .should((body) => {
+                expect(body.toTypeId).to.equal('text');
+                expect(body.convertingMap).to.deep.equal({ test: 'Oppdatert fritekst' });
+            });
+    });
+});

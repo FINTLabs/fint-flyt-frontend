@@ -1,3 +1,4 @@
+import { ISelectableValueTemplate } from '../../configuration/types/FormTemplate';
 import { ISelectable } from './Selectable';
 
 export type ValueConvertingSelectionKey =
@@ -40,7 +41,13 @@ export interface ValueConvertingRowField<Key extends 'from' | 'to' = 'from' | 't
     };
 }
 
+export interface ArchiveTargetType extends ISelectable {
+    archiveFieldKey: string;
+    selection: ISelectableValueTemplate;
+}
+
 export interface ValueConvertingTemplate {
+    targetTypes?: ArchiveTargetType[];
     translationKeyPrefix: string;
     name: {
         key: 'displayName';
