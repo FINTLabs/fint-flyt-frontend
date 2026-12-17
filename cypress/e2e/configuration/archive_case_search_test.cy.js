@@ -8,6 +8,12 @@ import {
     mockGenericValueConvertingRepository,
 } from '../../utils/interceptions.js';
 
+// The exact path, so a URL joined without a slash after the base path does not match.
+const caseTitle = (caseId) => ({
+    method: 'GET',
+    pathname: `/api/intern/arkiv/saker/${caseId}/tittel`,
+});
+
 const caseIdField = '#dnd-value-component-mapping\\.valueMappingPerKey\\.caseId\\.mappingString';
 
 function openCaseIdField() {
@@ -39,7 +45,7 @@ describe('Searching for a case by case number', () => {
     });
 
     it('shows the case title', () => {
-        cy.intercept('GET', '**/api/intern/arkiv/saker/2024/1/tittel', {
+        cy.intercept(caseTitle('2024/1'), {
             body: { value: 'Innsynsbegjæring' },
         }).as('getCaseTitle');
         openCaseIdField();
@@ -50,7 +56,7 @@ describe('Searching for a case by case number', () => {
     });
 
     it('shows no match when the case is not found', () => {
-        cy.intercept('GET', '**/api/intern/arkiv/saker/2024/1/tittel', {
+        cy.intercept(caseTitle('2024/1'), {
             statusCode: 404,
             headers: { 'content-type': 'application/problem+json' },
             body: { status: 404, detail: 'Case with mappeId=2024/1 could not be found' },
@@ -64,7 +70,7 @@ describe('Searching for a case by case number', () => {
 
     [502, 504].forEach((statusCode) => {
         it(`shows an error, not no match, when the archive answers ${statusCode}`, () => {
-            cy.intercept('GET', '**/api/intern/arkiv/saker/2024/1/tittel', {
+            cy.intercept(caseTitle('2024/1'), {
                 statusCode,
                 headers: { 'content-type': 'application/problem+json' },
                 body: { status: statusCode, detail: 'FINT request failed' },
@@ -87,7 +93,7 @@ describe('Searching for a case by case number', () => {
         { name: 'HTML', contentType: 'text/html', body: '<html></html>' },
     ].forEach(({ name, contentType, body }) => {
         it(`shows an error, not no match, when a 200 has ${name}`, () => {
-            cy.intercept('GET', '**/api/intern/arkiv/saker/2024/1/tittel', {
+            cy.intercept(caseTitle('2024/1'), {
                 statusCode: 200,
                 headers: { 'content-type': contentType },
                 body,
@@ -102,13 +108,13 @@ describe('Searching for a case by case number', () => {
     });
 
     it('ignores a slower answer to an earlier search', () => {
-        cy.intercept('GET', '**/api/intern/arkiv/saker/2024/1/tittel', {
+        cy.intercept(caseTitle('2024/1'), {
             statusCode: 404,
             delay: 1500,
             headers: { 'content-type': 'application/problem+json' },
             body: { status: 404, detail: 'Case with mappeId=2024/1 could not be found' },
         }).as('getFirstCaseTitle');
-        cy.intercept('GET', '**/api/intern/arkiv/saker/2024/2/tittel', {
+        cy.intercept(caseTitle('2024/2'), {
             statusCode: 502,
             headers: { 'content-type': 'application/problem+json' },
             body: { status: 502, detail: 'FINT request failed' },
@@ -126,7 +132,7 @@ describe('Searching for a case by case number', () => {
     });
 
     it('shows an error when the request fails', () => {
-        cy.intercept('GET', '**/api/intern/arkiv/saker/2024/1/tittel', {
+        cy.intercept(caseTitle('2024/1'), {
             forceNetworkError: true,
         }).as('getCaseTitle');
         openCaseIdField();

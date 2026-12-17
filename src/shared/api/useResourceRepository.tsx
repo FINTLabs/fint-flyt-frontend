@@ -40,7 +40,8 @@ export default function useResourceRepository() {
     // Resolves undefined only when nothing matched (404). Other errors, such as 502/504 when the archive fails, and
     // a success without a usable value (empty or unreadable body), reject.
     const search = (source: Source): Promise<{ value: string } | undefined> => {
-        return get<unknown>(API_URL, source.url, source.config).then(
+        // Template URLs have no leading slash (like in useSelectables); without one the base path runs into them.
+        return get<unknown>(API_URL, '/' + source.url, source.config).then(
             (response: AdapterResponse<unknown>): { value: string } => {
                 const value = (response.data as { value?: unknown } | null)?.value;
                 if (typeof value !== 'string' || value.trim() === '') {
