@@ -84,6 +84,8 @@ const ValueConverting: React.FC = () => {
             ) : (
                 <ValueConvertingFilterProvider>
                     <TableLayoutWrapper
+                        initialRowsPerPage={50}
+                        paginationVariant="load-more"
                         toolbar={
                             <ValueConvertingToolbar
                                 onNewConverting={() => {

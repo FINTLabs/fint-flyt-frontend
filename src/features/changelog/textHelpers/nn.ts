@@ -8,6 +8,14 @@ export const VERSION_DATA_NN: VersionEntry[] = [
         heading: 'Desember 2026',
         updates: [
             {
+                title: 'Fleire val i verdikonverteringar.',
+                text: 'Du kan no konvertere til alle ressursane og kodeverka som finst i arkivskjemaet. Vel ein verdi frå lista, skriv ein eigendefinert verdi eller bruk «Set saman referanse med ID» der det er tilgjengeleg. Vel «Tekst» for å skrive fritekst direkte. «Mediatype» kan veljast som frå-type når til-typen er «Filformat».',
+            },
+            {
+                title: 'Fleire verdikonverteringar i oversikta.',
+                text: 'Oversikta viser no 50 verdikonverteringar som standard. Vel «Last inn meir» for å hente fleire treff og leggje dei til i lista. Du kan velje kor mange som blir henta om gongen under tabellen.',
+            },
+            {
                 title: 'Oppdatert integrasjonsoversikt.',
                 text: 'Du kan no filtrere på éin eller fleire kjeldeapplikasjonar og på status. Du kan fjerne filtrera enkeltvis eller samla rett over tabellen. Aktive integrasjonar blir viste først. Innanfor kvar status blir lista sortert alfabetisk etter kjeldeapplikasjon og integrasjonsnamn. Oversikta viser 25 integrasjonar som standard. Vel «Last inn meir» for å sjå fleire treff.',
             },

@@ -567,6 +567,10 @@
             "return": "Tilbake til Dashbord"
         },
         "valueConverting": {
+            "numberPerPage": "Tal per henting",
+            "loadMore": "Last inn meir",
+            "lookupError": "Kunne ikkje hente ressursane frå arkivet.",
+            "retryLookup": "Prøv igjen",
             "button": {
                 "newConverting": "Ny verdikonvertering",
                 "basedOn": "Lag ny basert på denne",

@@ -573,6 +573,10 @@
             "return": "Back to Dashboard"
         },
         "valueConverting": {
+            "numberPerPage": "Results per batch",
+            "loadMore": "Load more",
+            "lookupError": "Could not load resources from the archive.",
+            "retryLookup": "Try again",
             "button": {
                 "newConverting": "New value converting",
                 "basedOn": "Create new based on this",

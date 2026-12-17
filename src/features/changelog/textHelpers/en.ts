@@ -8,6 +8,14 @@ export const VERSION_DATA_EN: VersionEntry[] = [
         heading: 'December 2026',
         updates: [
             {
+                title: 'More options for value conversions.',
+                text: 'You can now convert to all resources and code lists available in the archive form. Select a value from the list, enter a custom value or use “Build reference with ID” where available. Select “Text” to enter free text directly. “Media type” is available as a source type when the target type is “File format”.',
+            },
+            {
+                title: 'More value conversions in the overview.',
+                text: 'The overview now shows 50 value conversions by default. Select “Load more” to fetch more results and add them to the list. You can choose how many results to fetch at a time below the table.',
+            },
+            {
                 title: 'Updated integration overview.',
                 text: 'You can now filter by one or more source applications and by status. You can remove individual filters or clear them all above the table. Active integrations appear first. Within each status, integrations are sorted alphabetically by source application and integration name. The overview shows 25 integrations by default. Select “Load more” to see more results.',
             },

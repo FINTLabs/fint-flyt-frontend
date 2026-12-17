@@ -9,7 +9,7 @@ import {
     Loader,
     VStack,
 } from '@navikt/ds-react';
-import React, { useContext, useEffect, useEffectEvent, useState } from 'react';
+import React, { useContext, useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
@@ -36,6 +36,13 @@ import {
     ValueConvertingSelectionKey,
     ValueConvertingTemplate,
 } from '../types/ValueConvertingTemplate';
+import {
+    ArchiveLookupProvider,
+    getLookupReferences,
+    useArchiveTargetOptions,
+} from '../util/archiveTargetLookups';
+import ArchiveLookupFeedback from './ArchiveLookupFeedback';
+import ArchiveTargetField from './ArchiveTargetField';
 
 type Props = {
     existingValueConverting: IValueConverting | undefined;
@@ -51,6 +58,12 @@ type IValueConvertingFormData = Omit<IValueConverting, 'convertingMap' | 'fromAp
     convertingArray: { from: string; to: string }[];
 };
 
+const textTypeId = 'text';
+
+function allowsFromType(fromTypeId: string, toTypeId?: string) {
+    return fromTypeId !== 'mediatype' || toTypeId === 'filformat';
+}
+
 function toFormData(
     valueConverting: IValueConverting,
     conversions: ValueConvertingTemplate['conversions']
@@ -59,6 +72,7 @@ function toFormData(
     return {
         ...fields,
         fromApplicationId: String(fields.fromApplicationId),
+        fromTypeId: allowsFromType(fields.fromTypeId, fields.toTypeId) ? fields.fromTypeId : '',
         [conversions.key]: Object.entries(conversionMap).map(([from, to]) => ({
             [conversions.from.key]: from,
             [conversions.to.key]: to,
@@ -84,7 +98,9 @@ export const ValueConvertingForm: React.FunctionComponent<Props> = (props) => {
         getValueConvertingTemplate(controller.signal)
             .then(({ data }) => {
                 if (!controller.signal.aborted) {
-                    setTemplate(data?.name && data.from && data.to && data.conversions ? data : null);
+                    setTemplate(
+                        data?.name && data.from && data.to && data.conversions ? data : null
+                    );
                 }
             })
             .catch(() => {
@@ -113,11 +129,13 @@ export const ValueConvertingForm: React.FunctionComponent<Props> = (props) => {
     return (
         <FormPageWrapper>
             {template ? (
-                <ValueConvertingTemplateForm
-                    {...props}
-                    template={template}
-                    cancelButton={cancelButton}
-                />
+                <ArchiveLookupProvider>
+                    <ValueConvertingTemplateForm
+                        {...props}
+                        template={template}
+                        cancelButton={cancelButton}
+                    />
+                </ArchiveLookupProvider>
             ) : (
                 <VStack gap="space-24">
                     {template === null ? (
@@ -152,7 +170,7 @@ function ValueConvertingTemplateForm({
     const { getSelectables } = useResourceRepository();
     const { getAllSourceApplications } = useContext(AuthorizationContext);
     const { t } = useTranslation('translations', { keyPrefix: template.translationKeyPrefix });
-    const { name, from, to, conversions } = template;
+    const { name, from, to, conversions, targetTypes } = template;
     const [sourceApplications, setSourceApplications] = useState<ISourceApplication[]>([]);
     const [lookupOptions, setLookupOptions] = useState<Record<string, ISelectable[]>>({});
     const [existingNames, setExistingNames] = useState<string[]>([]);
@@ -171,7 +189,7 @@ function ValueConvertingTemplateForm({
         }
 
         const lookupUrls = new Set(
-            [conversions.from, conversions.to]
+            (targetTypes ? [conversions.from] : [conversions.from, conversions.to])
                 .flatMap((field) => [field.input, field.inputOverride?.input])
                 .flatMap((input) => (input?.type === 'SEARCH_SELECT' ? [input.optionsUrl] : []))
         );
@@ -218,7 +236,7 @@ function ValueConvertingTemplateForm({
             ? toFormData(existingValueConverting, conversions)
             : {},
     });
-    const { rowsDisabled, fromInput, toInput } = useWatch({
+    const { rowsDisabled, fromInput, toInput, targetTypeId } = useWatch({
         control: methods.control,
         compute: (values) => ({
             rowsDisabled: conversions.enableRowChangesWhenAllSet.some(
@@ -226,8 +244,18 @@ function ValueConvertingTemplateForm({
             ),
             fromInput: getRowInput(conversions.from, values),
             toInput: getRowInput(conversions.to, values),
+            targetTypeId: values[to.type.key],
         }),
     });
+    const targetType = targetTypes?.find(({ value }) => value === targetTypeId);
+    const sharedSources = useMemo(
+        () =>
+            targetType?.selection.selectablesSources?.filter(
+                (source) => getLookupReferences(source).length === 0
+            ),
+        [targetType]
+    );
+    const sharedOptions = useArchiveTargetOptions(sharedSources);
 
     const onSubmit = (formData: IValueConvertingFormData) => {
         const { [conversions.key]: rows, ...fields } = formData;
@@ -268,6 +296,24 @@ function ValueConvertingTemplateForm({
     };
 
     function getOptions({ optionSource, selectables, key }: ValueConvertingSelectField) {
+        if (key === from.type.key) {
+            return (selectables ?? []).filter(({ value }) => allowsFromType(value, targetTypeId));
+        }
+        if (targetTypes && key === to.type.key) {
+            const options: ISelectable[] = [...targetTypes];
+            const textOption = selectables?.find(({ value }) => value === textTypeId);
+            if (textOption && !options.some(({ value }) => value === textTypeId)) {
+                options.push(textOption);
+            }
+            if (
+                targetTypeId &&
+                targetTypeId === existingValueConverting?.toTypeId &&
+                !options.some(({ value }) => value === targetTypeId)
+            ) {
+                options.push({ value: targetTypeId, displayName: targetTypeId });
+            }
+            return options;
+        }
         if (optionSource?.type !== 'AUTHORIZED_SOURCE_APPLICATIONS') return selectables ?? [];
 
         const savedValue = existingValueConverting?.[key];
@@ -300,6 +346,23 @@ function ValueConvertingTemplateForm({
                 render={({ field, fieldState }) => (
                     <SelectField
                         {...field}
+                        onChange={(value) => {
+                            if (select.key === to.type.key && value !== field.value) {
+                                if (!allowsFromType(methods.getValues(from.type.key), value)) {
+                                    methods.setValue(from.type.key, '', { shouldDirty: true });
+                                }
+                                if (targetTypes) {
+                                    methods.getValues(conversions.key)?.forEach((_, index) => {
+                                        methods.setValue(
+                                            `${conversions.key}.${index}.${conversions.to.key}`,
+                                            '',
+                                            { shouldDirty: true }
+                                        );
+                                    });
+                                }
+                            }
+                            field.onChange(value);
+                        }}
                         fieldState={fieldState}
                         displayName={label}
                         emptyOptionLabel={
@@ -331,6 +394,26 @@ function ValueConvertingTemplateForm({
                         displayName: t(rowField.labelKey),
                         fullWidth: true,
                     };
+                    if (
+                        rowField.key === conversions.to.key &&
+                        targetTypes &&
+                        targetTypeId !== textTypeId
+                    ) {
+                        return (
+                            <ArchiveTargetField
+                                key={targetTypeId}
+                                name={field.name}
+                                displayName={inputProps.displayName}
+                                fieldState={fieldState}
+                                value={field.value}
+                                onChange={field.onChange}
+                                onBlur={field.onBlur}
+                                target={targetType}
+                                targetTypes={targetTypes}
+                                sharedOptions={sharedOptions.options}
+                            />
+                        );
+                    }
                     return input.type === 'SEARCH_SELECT' ? (
                         <SearchField
                             {...inputProps}
@@ -401,6 +484,10 @@ function ValueConvertingTemplateForm({
                             />
                         }
                     >
+                        <ArchiveLookupFeedback
+                            failed={sharedOptions.failed}
+                            retry={sharedOptions.retry}
+                        />
                         <FieldArray
                             absoluteKey={conversions.key}
                             disabled={rowsDisabled}
