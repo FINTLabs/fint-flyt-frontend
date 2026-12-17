@@ -23,7 +23,7 @@
         "template": {
           "type": "DYNAMIC_STRING",
           "search": {
-            "urlTemplate": "api/intern/arkiv/saker/{caseId}/tittel",
+            "urlTemplate": "api/intern/arkiv/saker/{caseId}/finnes",
             "valueRefPerPathParamKey": {
               "caseId": "caseId"
             }

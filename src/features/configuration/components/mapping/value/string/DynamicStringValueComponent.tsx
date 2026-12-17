@@ -114,10 +114,11 @@ const DynamicStringValueComponent: React.FunctionComponent<Props> = forwardRef<
                             if (props.search?.source) {
                                 const searchId = ++latestSearchId.current;
                                 ResourceRepository.search(props.search.source)
-                                    .then((result: { value: string } | undefined) => {
+                                    .then((found: boolean) => {
                                         if (searchId === latestSearchId.current) {
                                             setSearchResult(
-                                                'Søkeresultat: ' + (result?.value ?? 'Ingen treff')
+                                                'Søkeresultat: ' +
+                                                    (found ? 'Saken finnes' : 'Ingen treff')
                                             );
                                         }
                                     })
