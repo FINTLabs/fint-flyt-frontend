@@ -53,26 +53,6 @@ describe('Searching for a case by case number', () => {
         cy.contains('Søkeresultat: Saken finnes').should('be.visible');
     });
 
-    // Until the template in intgr-conf-service uses /finnes, it points to /tittel, which answers with the title.
-    it('shows that the case exists, without the title, for the old title URL', () => {
-        cy.fixture('arkiv/template.json').then((template) => {
-            cy.intercept(
-                { method: 'GET', pathname: '**/api/intern/konfigurasjoner/arkiv/template' },
-                JSON.parse(JSON.stringify(template).replace('{caseId}/finnes', '{caseId}/tittel'))
-            );
-        });
-        cy.intercept(
-            { method: 'GET', pathname: '/api/intern/arkiv/saker/2024/1/tittel' },
-            { body: { value: 'Innsynsbegjæring' } }
-        ).as('getCase');
-        openCaseIdField();
-
-        search();
-
-        cy.contains('Søkeresultat: Saken finnes').should('be.visible');
-        cy.contains('Innsynsbegjæring').should('not.exist');
-    });
-
     it('shows no match when the case is not found', () => {
         cy.intercept(caseExists('2024/1'), {
             statusCode: 404,
@@ -108,6 +88,7 @@ describe('Searching for a case by case number', () => {
         { name: 'no value', contentType: 'application/json', body: '{}' },
         { name: 'a null value', contentType: 'application/json', body: '{"value":null}' },
         { name: 'a blank value', contentType: 'application/json', body: '{"value":" "}' },
+        { name: 'a title', contentType: 'application/json', body: '{"value":"Innsynsbegjæring"}' },
         { name: 'HTML', contentType: 'text/html', body: '<html></html>' },
     ].forEach(({ name, contentType, body }) => {
         it(`shows an error, not no match, when a 200 has ${name}`, () => {

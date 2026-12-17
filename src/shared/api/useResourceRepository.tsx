@@ -27,14 +27,14 @@ export default function useResourceRepository() {
         return get<ApiSelectableResource[]>(API_URL, url, config);
     };
 
-    // Checks whether the searched case exists: true on a match, false only when nothing matched (404). Other errors,
-    // such as 502/504 when the archive fails, and a success that is no answer from the gateway (such as an HTML page),
-    // reject. The answer's content is never returned, so nothing from the case, such as its title, is shown.
+    // Checks whether the searched case exists: true on 204, false only when nothing matched (404). Other errors, such
+    // as 502/504 when the archive fails, and other successes, such as an HTML page that is no answer from the
+    // gateway, reject.
     const search = (source: Source): Promise<boolean> => {
         // Template URLs have no leading slash (like in useSelectables); without one the base path runs into them.
         return get<unknown>(API_URL, '/' + source.url, source.config).then(
             (response: AdapterResponse<unknown>): boolean => {
-                if (response.status === 204 || hasValue(response.data)) {
+                if (response.status === 204) {
                     return true;
                 }
                 throw new Error(`Search response from ${source.url} is not a valid answer`);
@@ -54,10 +54,4 @@ export default function useResourceRepository() {
         getSelectables,
         search,
     };
-}
-
-// The old template URL (`/tittel`) answers 200 with `{ value }` until the template uses `/finnes` (FFS-2500).
-function hasValue(data: unknown): boolean {
-    const value = (data as { value?: unknown } | null)?.value;
-    return typeof value === 'string' && value.trim() !== '';
 }
