@@ -20,6 +20,7 @@ const EMPTY_FILTERS: ValueConvertingFilters = {
 
 type FilterContextProps = {
     filters: ValueConvertingFilters;
+    appliedFilters: ValueConvertingFilters;
     updateFilter: <K extends keyof ValueConvertingFilters>(
         key: K,
         value: ValueConvertingFilters[K]
@@ -60,6 +61,7 @@ function countActiveFilters(filters: ValueConvertingFilters): number {
 
 export function ValueConvertingFilterProvider({ children }: { children: ReactNode }) {
     const [filters, setFilters] = useState<ValueConvertingFilters>({ ...EMPTY_FILTERS });
+    const [appliedFilters, setAppliedFilters] = useState<ValueConvertingFilters>({ ...EMPTY_FILTERS });
     const [refreshKey, setRefreshKey] = useState(0);
     const [isSaved, setIsSaved] = useState(true);
 
@@ -75,12 +77,14 @@ export function ValueConvertingFilterProvider({ children }: { children: ReactNod
 
     const updateSort = (sort: SortState) => {
         setFilters((prev) => ({ ...prev, sort }));
+        setAppliedFilters((prev) => ({ ...prev, sort }));
         setRefreshKey((prev) => prev + 1);
         setIsSaved(true);
     };
 
     const applyFilters = (next: ValueConvertingFilters) => {
         setFilters(next);
+        setAppliedFilters(next);
         setRefreshKey((prev) => prev + 1);
         setIsSaved(true);
     };
@@ -105,6 +109,7 @@ export function ValueConvertingFilterProvider({ children }: { children: ReactNod
         <FilterContext.Provider
             value={{
                 filters,
+                appliedFilters,
                 updateFilter,
                 updateFiltersAndSave,
                 saveFilters,

@@ -36,7 +36,12 @@ import {
     ValueConvertingSelectionKey,
     ValueConvertingTemplate,
 } from '../types/ValueConvertingTemplate';
-import { getLookupReferences, useArchiveTargetOptions } from '../util/archiveTargetLookups';
+import {
+    ArchiveLookupProvider,
+    getLookupReferences,
+    useArchiveTargetOptions,
+} from '../util/archiveTargetLookups';
+import ArchiveLookupFeedback from './ArchiveLookupFeedback';
 import ArchiveTargetField from './ArchiveTargetField';
 
 type Props = {
@@ -124,11 +129,13 @@ export const ValueConvertingForm: React.FunctionComponent<Props> = (props) => {
     return (
         <FormPageWrapper>
             {template ? (
-                <ValueConvertingTemplateForm
-                    {...props}
-                    template={template}
-                    cancelButton={cancelButton}
-                />
+                <ArchiveLookupProvider>
+                    <ValueConvertingTemplateForm
+                        {...props}
+                        template={template}
+                        cancelButton={cancelButton}
+                    />
+                </ArchiveLookupProvider>
             ) : (
                 <VStack gap="space-24">
                     {template === null ? (
@@ -403,7 +410,7 @@ function ValueConvertingTemplateForm({
                                 onBlur={field.onBlur}
                                 target={targetType}
                                 targetTypes={targetTypes}
-                                sharedOptions={sharedOptions}
+                                sharedOptions={sharedOptions.options}
                             />
                         );
                     }
@@ -477,6 +484,10 @@ function ValueConvertingTemplateForm({
                             />
                         }
                     >
+                        <ArchiveLookupFeedback
+                            failed={sharedOptions.failed}
+                            retry={sharedOptions.retry}
+                        />
                         <FieldArray
                             absoluteKey={conversions.key}
                             disabled={rowsDisabled}

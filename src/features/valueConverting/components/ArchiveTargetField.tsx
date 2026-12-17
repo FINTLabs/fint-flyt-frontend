@@ -10,6 +10,7 @@ import { resolveSelectableInputType } from '../../configuration/util/urlTemplate
 import { ISelectable } from '../types/Selectable';
 import { ArchiveTargetType } from '../types/ValueConvertingTemplate';
 import { getLookupReferences, useArchiveTargetOptions } from '../util/archiveTargetLookups';
+import ArchiveLookupFeedback from './ArchiveLookupFeedback';
 
 type Mode = 'SELECT' | 'DYNAMIC' | 'URL_TEMPLATE';
 
@@ -55,7 +56,7 @@ export default function ArchiveTargetField({
     const selectables = [
         ...(target?.selection.selectables ?? []),
         ...sharedOptions,
-        ...dependentOptions,
+        ...dependentOptions.options,
     ];
     const referenceTemplate = target?.selection.referenceTemplate;
     const activeMode =
@@ -87,6 +88,10 @@ export default function ArchiveTargetField({
                     )
                 );
             })}
+            <ArchiveLookupFeedback
+                failed={dependentOptions.failed}
+                retry={dependentOptions.retry}
+            />
             <SearchField
                 name={name}
                 displayName={displayName}
@@ -163,13 +168,16 @@ function LookupDependency({
 }) {
     const options = useArchiveTargetOptions(target.selection.selectablesSources);
     return (
-        <SearchField
-            name={name}
-            displayName={target.displayName}
-            selectables={[...(target.selection.selectables ?? []), ...options]}
-            value={value}
-            onChange={(selected) => onChange(selected ?? '')}
-            fullWidth
-        />
+        <VStack gap="space-4">
+            <ArchiveLookupFeedback failed={options.failed} retry={options.retry} />
+            <SearchField
+                name={name}
+                displayName={target.displayName}
+                selectables={[...(target.selection.selectables ?? []), ...options.options]}
+                value={value}
+                onChange={(selected) => onChange(selected ?? '')}
+                fullWidth
+            />
+        </VStack>
     );
 }

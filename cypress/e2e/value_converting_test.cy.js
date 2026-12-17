@@ -55,6 +55,39 @@ describe('Testing value converting page', () => {
         cy.wait('@getValueconvertings').its('request.query').should('include', { page: '0', size: '50' });
     });
 
+
+    it('should reset to page zero when returning to a previous batch size', () => {
+        prep();
+        cy.wait('@getValueconvertings');
+        cy.contains('select', '50').select('10');
+        cy.wait('@getValueconvertings');
+        cy.contains('button', 'Last inn mer').click();
+        cy.wait('@getValueconvertings');
+        cy.contains('select', '50').select('25');
+        cy.wait('@getValueconvertings').its('request.query').should('include', { page: '0', size: '25' });
+        cy.contains('select', '50').select('10');
+        cy.wait('@getValueconvertings').its('request.query').should('include', { page: '0', size: '10' });
+        cy.get('#table-row-10').should('not.exist');
+        cy.get('#table-row-0').should('contain.text', 'dokumenttype til dokumenttype v1');
+    });
+
+    it('should use applied filters when loading more while a filter draft is edited', () => {
+        prep();
+        cy.wait('@getValueconvertings');
+        cy.contains('select', '50').select('10');
+        cy.wait('@getValueconvertings');
+        cy.get('[data-testid="filters-form-button"]').click();
+        cy.get('[data-testid="name-filter"]').click();
+        cy.get('[data-testid="filters-form"] input').type('Unapplied name');
+        cy.get('[data-testid="filters-form-button"]').click();
+        cy.contains('button', 'Last inn mer').click();
+        cy.wait('@getValueconvertings').its('request.query').should((query) => {
+            expect(query.page).to.equal('1');
+            expect(query.displayName).to.be.undefined;
+        });
+    });
+
+
     it('should retain loaded rows and retry the same page when loading more fails', () => {
         prep();
         cy.wait('@getValueconvertings');
@@ -352,6 +385,36 @@ describe('Value converting with archive resource types', () => {
             expect(body.convertingMap).to.deep.equal({ kildeverdi: 'Fritekst' });
         });
     });
+
+
+    it('should fetch dependency choices once for multiple conversion rows', () => {
+        cy.intercept('GET', '**/arkiv/kodeverk/klassifikasjonssystem', {
+            body: [{ displayName: 'Testsystem', id: classificationSystemId }],
+        }).as('sharedClassificationSystems');
+        openNewConversion('klasse');
+        cy.wait('@sharedClassificationSystems');
+        cy.get('#add-icon').click();
+        cy.get('#convertingArray\\.1\\.to-klassifikasjonssystem').should('be.visible');
+        cy.get('@sharedClassificationSystems.all').should('have.length', 1);
+    });
+
+    it('should show lookup failures and retry the archive lookup', () => {
+        cy.intercept({ method: 'GET', pathname: '**/arkiv/kodeverk/arkivdel', times: 1 }, {
+            statusCode: 500, body: {},
+        }).as('failedArchiveLookup');
+        openNewConversion('arkivdel');
+        cy.wait('@failedArchiveLookup');
+        cy.contains('Kunne ikke hente ressursene fra arkivet.').should('be.visible');
+        cy.intercept('GET', '**/arkiv/kodeverk/arkivdel', {
+            body: [{ displayName: 'Recovered archive part', id: 'archive-part-1' }],
+        }).as('retriedArchiveLookup');
+        cy.contains('button', 'Prøv igjen').click();
+        cy.wait('@retriedArchiveLookup');
+        cy.contains('Kunne ikke hente ressursene fra arkivet.').should('not.exist');
+        cy.get(targetInput).click();
+        cy.contains('[role="option"]', 'Recovered archive part').should('be.visible');
+    });
+
 
     it('should build, save and reopen a FINT URL with the archive template builder', () => {
         const referenceUrl = 'https://api.felleskomponent.no/arkiv/noark/arkivdel/systemid/ABCDE';

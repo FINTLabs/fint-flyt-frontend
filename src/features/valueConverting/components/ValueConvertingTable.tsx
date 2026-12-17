@@ -42,8 +42,7 @@ const ValueConvertingTable: React.FunctionComponent<Props> = (props: Props) => {
     const onError = useTablePageError();
     const { rowsPerPage, setRowsPerPage, setPaginationMeta } = useTablePagination();
     const { t, i18n } = useTranslation('translations', { keyPrefix: 'pages.valueConverting' });
-    const { t: tPagination } = useTranslation('translations', { keyPrefix: 'pages.instances' });
-    const { filters, refreshKey, refresh } = useValueConvertingFilters();
+    const { appliedFilters: filters, refreshKey, refresh } = useValueConvertingFilters();
 
     const ref = useRef<HTMLDialogElement>(null);
     const [idToDelete, setIdToDelete] = useState<number | null>(null);
@@ -67,9 +66,17 @@ const ValueConvertingTable: React.FunctionComponent<Props> = (props: Props) => {
             loadMoreControls: {
                 size: rowsPerPage,
                 options: [10, 25, 50, 100, 1000].map((value) => ({ value, label: String(value) })),
-                sizeLabel: tPagination('numberPerPage'),
-                loadMoreLabel: tPagination('filter.loadMore'),
-                onSizeChange: setRowsPerPage,
+                sizeLabel: t('numberPerPage'),
+                loadMoreLabel: t('loadMore'),
+                onSizeChange: (size) => {
+                    setRequest((previous) => ({
+                        page: 0,
+                        refreshKey,
+                        size,
+                        revision: previous.revision + 1,
+                    }));
+                    setRowsPerPage(size);
+                },
                 isLoading,
                 onLoadMore: valueConvertings?.last
                     ? undefined
@@ -91,7 +98,7 @@ const ValueConvertingTable: React.FunctionComponent<Props> = (props: Props) => {
         setRowsPerPage,
         isLoading,
         refreshKey,
-        tPagination,
+        t,
     ]);
 
     useEffect(() => {
