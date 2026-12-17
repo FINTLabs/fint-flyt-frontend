@@ -31,19 +31,45 @@ describe('Testing value converting page', () => {
         cy.get('#value-converting-panel-0 table tbody tr').should('have.length', 3);
     });
 
-    it('should navigate to page 2 on more than 8 value convertings', () => {
+    it('should show 50 rows by default and append the next page with load more', () => {
         prep();
+        cy.wait('@getValueconvertings').its('request.query.size').should('equal', '50');
+        cy.contains('select', '50').should('have.value', '50').select('10');
         cy.get('#table-row-0 > :nth-child(3)').should(
             'contain.text',
             'dokumenttype til dokumenttype v1'
         );
-        cy.contains('nav button', /^1$/).should('have.attr', 'aria-current', 'true');
-        cy.contains('nav button', /^2$/).click();
-        cy.contains('nav button', /^2$/).should('have.attr', 'aria-current', 'true');
+        cy.wait('@getValueconvertings').its('request.query').should('include', { page: '0', size: '10' });
+        cy.contains('button', 'Last inn mer').click();
+        cy.wait('@getValueconvertings').its('request.query').should('include', { page: '1', size: '10' });
         cy.get('#table-row-0 > :nth-child(3)').should(
+            'contain.text',
+            'dokumenttype til dokumenttype v1'
+        );
+        cy.get('#table-row-10 > :nth-child(3)').should(
             'contain.text',
             'journalposttype til dokumenttype v1'
         );
+        cy.contains('button', 'Last inn mer').should('not.exist');
+        cy.contains('select', '50').select('50');
+        cy.wait('@getValueconvertings').its('request.query').should('include', { page: '0', size: '50' });
+    });
+
+    it('should retain loaded rows and retry the same page when loading more fails', () => {
+        prep();
+        cy.wait('@getValueconvertings');
+        cy.contains('select', '50').select('10');
+        cy.wait('@getValueconvertings');
+        cy.intercept({ method: 'GET', pathname: '**/value-convertings', query: { page: '1' }, times: 1 }, {
+            statusCode: 500,
+            body: { message: 'Failed to load next page' },
+        }).as('failedNextPage');
+        cy.contains('button', 'Last inn mer').click();
+        cy.wait('@failedNextPage');
+        cy.get('#table-row-0').should('be.visible');
+        cy.contains('button', 'Last inn mer').click();
+        cy.wait('@getValueconvertings').its('request.query.page').should('equal', '1');
+        cy.get('#table-row-10').should('be.visible');
     });
 
     it('should enable adding rows when selections are filled and require a row to save', () => {

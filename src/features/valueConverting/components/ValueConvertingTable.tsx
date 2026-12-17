@@ -40,8 +40,9 @@ const ValueConvertingTable: React.FunctionComponent<Props> = (props: Props) => {
 
     const history = useNavigate();
     const onError = useTablePageError();
-    const { page, rowsPerPage, setPaginationMeta } = useTablePagination();
+    const { rowsPerPage, setRowsPerPage, setPaginationMeta } = useTablePagination();
     const { t, i18n } = useTranslation('translations', { keyPrefix: 'pages.valueConverting' });
+    const { t: tPagination } = useTranslation('translations', { keyPrefix: 'pages.instances' });
     const { filters, refreshKey, refresh } = useValueConvertingFilters();
 
     const ref = useRef<HTMLDialogElement>(null);
@@ -49,6 +50,10 @@ const ValueConvertingTable: React.FunctionComponent<Props> = (props: Props) => {
 
     const [sourceApplications, setSourceApplications] = useState<ISourceApplication[]>([]);
     const [valueConvertings, setValueConvertings] = useState<Page<IValueConverting> | undefined>();
+    const [isLoading, setIsLoading] = useState(true);
+    const [request, setRequest] = useState({ page: 0, refreshKey, size: rowsPerPage, revision: 0 });
+    const page =
+        request.refreshKey === refreshKey && request.size === rowsPerPage ? request.page : 0;
 
     const sourceAppDisplayNameById = useMemo(
         () => new Map(sourceApplications.map((app) => [app.id, app.displayName])),
@@ -59,11 +64,35 @@ const ValueConvertingTable: React.FunctionComponent<Props> = (props: Props) => {
 
     useEffect(() => {
         setPaginationMeta({
-            totalPages: valueConvertings?.totalPages,
-            totalElements: valueConvertings?.totalElements,
-            hidePagination: !valueConvertings,
+            loadMoreControls: {
+                size: rowsPerPage,
+                options: [10, 25, 50, 100, 1000].map((value) => ({ value, label: String(value) })),
+                sizeLabel: tPagination('numberPerPage'),
+                loadMoreLabel: tPagination('filter.loadMore'),
+                onSizeChange: setRowsPerPage,
+                isLoading,
+                onLoadMore: valueConvertings?.last
+                    ? undefined
+                    : () => {
+                          if (isLoading) return;
+                          setRequest((previous) => ({
+                              page: valueConvertings ? (valueConvertings.number ?? 0) + 1 : 0,
+                              refreshKey,
+                              size: rowsPerPage,
+                              revision: previous.revision + 1,
+                          }));
+                      },
+            },
         });
-    }, [valueConvertings, setPaginationMeta]);
+    }, [
+        valueConvertings,
+        setPaginationMeta,
+        rowsPerPage,
+        setRowsPerPage,
+        isLoading,
+        refreshKey,
+        tPagination,
+    ]);
 
     useEffect(() => {
         getAllSourceApplications(false).then(setSourceApplications);
@@ -71,15 +100,17 @@ const ValueConvertingTable: React.FunctionComponent<Props> = (props: Props) => {
     }, []);
 
     useEffect(() => {
+        let active = true;
         onError(undefined);
-        setValueConvertings(undefined);
+        setIsLoading(true);
+        if (page === 0) setValueConvertings(undefined);
 
         const sourceApplicationIds = filters.sourceApplicationIds
             .map(Number)
             .filter((id: number) => Number.isFinite(id));
 
         IntegrationConfigurationRepository.getValueConvertings({
-            page: page - 1,
+            page,
             size: rowsPerPage,
             sortProperty: filters.sort.orderBy,
             sortDirection: filters.sort.direction,
@@ -95,20 +126,29 @@ const ValueConvertingTable: React.FunctionComponent<Props> = (props: Props) => {
             displayName: filters.displayName ? filters.displayName : undefined,
         })
             .then((valueConvertingResponse) => {
+                if (!active) return;
                 onError(undefined);
-                setValueConvertings(valueConvertingResponse.data ?? { content: [] });
-                setPaginationMeta({
-                    totalPages: valueConvertingResponse.data.totalPages ?? 0,
-                    totalElements: valueConvertingResponse.data.totalElements ?? 0,
-                    hidePagination: false,
-                });
+                const result = valueConvertingResponse.data;
+                setValueConvertings((previous) => ({
+                    ...result,
+                    content:
+                        page === 0
+                            ? result.content
+                            : [...(previous?.content ?? []), ...result.content],
+                }));
             })
             .catch(() => {
+                if (!active) return;
                 onError({ message: t('errorMessage') });
-                setValueConvertings(undefined);
+            })
+            .finally(() => {
+                if (active) setIsLoading(false);
             });
+        return () => {
+            active = false;
+        };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [refreshKey, page, rowsPerPage]);
+    }, [refreshKey, page, rowsPerPage, request.revision]);
 
     async function handleNewOrEditConvertingClick(id: number) {
         props.onValueConvertingSelected(id);
