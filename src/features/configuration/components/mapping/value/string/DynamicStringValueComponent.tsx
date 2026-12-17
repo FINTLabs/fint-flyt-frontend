@@ -1,6 +1,6 @@
 import { BodyShort, HStack, Textarea } from '@navikt/ds-react';
 import * as React from 'react';
-import { BaseSyntheticEvent, forwardRef, useEffect, useState } from 'react';
+import { BaseSyntheticEvent, forwardRef, useEffect, useRef, useState } from 'react';
 import { useDrop } from 'react-dnd';
 import { ControllerFieldState, Noop } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -32,6 +32,8 @@ const DynamicStringValueComponent: React.FunctionComponent<Props> = forwardRef<
 >((props: Props, ref) => {
     const ResourceRepository = useResourceRepository();
     const [searchResult, setSearchResult] = useState<string>();
+    // Only the latest search may set the result: an older, slower answer must not overwrite it.
+    const latestSearchId = useRef(0);
     const absoluteKey: string = props.name;
     const { t } = useTranslation('translations', { keyPrefix: 'pages.configuration' });
 
@@ -55,6 +57,7 @@ const DynamicStringValueComponent: React.FunctionComponent<Props> = forwardRef<
     });
 
     useEffect(() => {
+        latestSearchId.current++;
         setSearchResult(undefined);
     }, [props.search]);
 
@@ -109,13 +112,20 @@ const DynamicStringValueComponent: React.FunctionComponent<Props> = forwardRef<
                     <SearchButton
                         onClick={() => {
                             if (props.search?.source) {
-                                ResourceRepository.search(props.search.source).then(
-                                    (result: { value: string } | undefined) => {
-                                        setSearchResult(
-                                            'Søkeresultat: ' + (result?.value ?? 'Ingen treff')
-                                        );
-                                    }
-                                );
+                                const searchId = ++latestSearchId.current;
+                                ResourceRepository.search(props.search.source)
+                                    .then((result: { value: string } | undefined) => {
+                                        if (searchId === latestSearchId.current) {
+                                            setSearchResult(
+                                                'Søkeresultat: ' + (result?.value ?? 'Ingen treff')
+                                            );
+                                        }
+                                    })
+                                    .catch(() => {
+                                        if (searchId === latestSearchId.current) {
+                                            setSearchResult('Søket feilet. Prøv igjen senere.');
+                                        }
+                                    });
                             }
                         }}
                     />

@@ -18,6 +18,7 @@ export const SearchButton: React.FunctionComponent<SearchButtonProps> = ({
             onClick={onClick}
             type={'button'}
             icon={<MagnifyingGlassIcon />}
+            aria-label="Søk"
             disabled={disabled}
             variant={'tertiary'}
         />
