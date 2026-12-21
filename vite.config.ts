@@ -62,7 +62,7 @@ export default defineConfig(({ mode }) => {
                     changeOrigin: true,
                 },
                 '/api/intern/handlinger/instanser': {
-                    target: 'http://localhost:8081/beta/fintlabs-no',
+                    target: 'http://localhost:8083/beta/fintlabs-no',
                     changeOrigin: true,
                 },
             },
