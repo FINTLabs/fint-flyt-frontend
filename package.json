@@ -39,11 +39,11 @@
         "react-dom": "~19.3.1",
         "react-hook-form": "^7.93.0",
         "react-i18next": "^18.0.3",
-        "react-router": "^8.5.4"
+        "react-router": "^8.5.5"
     },
     "devDependencies": {
         "@types/node": "^26.6.12",
-        "@types/react": "19.3.3",
+        "@types/react": "19.3.4",
         "@types/react-dom": "^19.3.0",
         "@typescript-eslint/eslint-plugin": "^8.75.0",
         "@typescript-eslint/parser": "^8.75.0",
