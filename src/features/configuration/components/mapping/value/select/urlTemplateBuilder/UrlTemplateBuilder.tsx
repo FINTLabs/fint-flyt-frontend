@@ -4,12 +4,14 @@ import { ControllerFieldState } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { IReferenceTemplate } from '../../../../../types/FormTemplate';
+import { ValueType as MetadataValueType } from '../../../../../types/Metadata/IntegrationMetadata';
 import {
     buildFullUrl,
     buildUrlPreview,
     getInitialIdentifiers,
     matchesReferenceTemplate,
 } from '../../../../../util/urlTemplateUtils';
+import DynamicChipComponent from '../../string/DynamicChipComponent';
 
 type Props = {
     fieldState: ControllerFieldState | undefined;
@@ -17,7 +19,9 @@ type Props = {
     name: string;
     referenceTemplate?: IReferenceTemplate | null;
     selectedValue?: string | null;
+    identifierMetadataTypes?: MetadataValueType[];
     onChange?: (value: string) => void;
+    onBlur?: () => void;
 };
 
 const UrlTemplateBuilder = ({
@@ -26,7 +30,9 @@ const UrlTemplateBuilder = ({
     name,
     referenceTemplate,
     selectedValue,
+    identifierMetadataTypes,
     onChange,
+    onBlur,
 }: Props) => {
     const { t } = useTranslation('translations', { keyPrefix: 'pages.configuration' });
     const identifierTypes = referenceTemplate?.identifierTypes ?? [];
@@ -66,6 +72,11 @@ const UrlTemplateBuilder = ({
         }
         lastEmittedUrl.current = nextUrl;
         onChange(nextUrl);
+    };
+
+    const changeIdentifierValue = (nextValue: string) => {
+        setIdentifierValue(nextValue);
+        emitUrl(selectedIdentifierType, nextValue);
     };
 
     const urlPreview = useMemo(
@@ -110,20 +121,30 @@ const UrlTemplateBuilder = ({
                     disabled={disabled}
                     error={typeMissing}
                 />
-                <TextField
-                    id={name + '-identifier-value'}
-                    size="small"
-                    label="Kildeidentifikator"
-                    hideLabel
-                    disabled={disabled}
-                    value={identifierValue}
-                    onChange={(e) => {
-                        const nextValue = e.target.value;
-                        setIdentifierValue(nextValue);
-                        emitUrl(selectedIdentifierType, nextValue);
-                    }}
-                    error={valueMissing}
-                />
+                {identifierMetadataTypes ? (
+                    <DynamicChipComponent
+                        name={name + '-identifier-value'}
+                        ariaLabel="Kildeidentifikator"
+                        accept={identifierMetadataTypes}
+                        disabled={disabled}
+                        singleLine
+                        fieldState={typeMissing ? undefined : fieldState}
+                        value={identifierValue}
+                        onChange={changeIdentifierValue}
+                        onBlur={onBlur}
+                    />
+                ) : (
+                    <TextField
+                        id={name + '-identifier-value'}
+                        size="small"
+                        label="Kildeidentifikator"
+                        hideLabel
+                        disabled={disabled}
+                        value={identifierValue}
+                        onChange={(e) => changeIdentifierValue(e.target.value)}
+                        error={valueMissing}
+                    />
+                )}
             </HStack>
             {showUrlPreview && (
                 <Detail textColor="subtle" data-testid={name + '-url-preview'}>
@@ -135,7 +156,7 @@ const UrlTemplateBuilder = ({
                     {t('label.formatError')}
                 </ErrorMessage>
             )}
-            {valueMissing && (
+            {valueMissing && !identifierMetadataTypes && (
                 <ErrorMessage id={`${errorId}-value`} size="small" data-testid="error-message">
                     {t('label.formatError')}
                 </ErrorMessage>

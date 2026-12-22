@@ -1,4 +1,5 @@
 import {ValueType} from "../types/Configuration";
+import { instanceMetadataReferencePattern } from './valueFieldUtils';
 
 
 export const vcPattern = /^\$vc\{\d+}((?:\$if\{(?:(?!\$if\{).)+})*|\$icf\{\d+}\{(?:(?!\$if\{).)+})$/
@@ -10,7 +11,7 @@ export const isValidUrlTemplateValue = (value: string | undefined): boolean => {
         return false;
     }
     try {
-        const { pathname } = new URL(value);
+        const { pathname } = new URL(value.replaceAll(instanceMetadataReferencePattern, 'metadata'));
         if (pathname.includes('//') || pathname.endsWith('/')) {
             return false;
         }

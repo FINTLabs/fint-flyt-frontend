@@ -4,13 +4,13 @@ import { forwardRef, useEffect, useRef, useState } from 'react';
 import { ControllerFieldState, Noop } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import formStyles from '../../../../../../shared/components/inputs/formStyles.module.css';
+import SearchField from '../../../../../../shared/components/inputs/SearchField';
 import { IReferenceTemplate } from '../../../../types/FormTemplate';
 import { ValueType as MetadataValueType } from '../../../../types/Metadata/IntegrationMetadata';
 import { ISelectable } from '../../../../types/Selectable';
-import formStyles from '../../../../../../shared/components/inputs/formStyles.module.css';
-import DynamicChipComponent from '../string/DynamicChipComponent';
-import SearchField from '../../../../../../shared/components/inputs/SearchField';
 import { matchesReferenceTemplate } from '../../../../util/urlTemplateUtils';
+import DynamicChipComponent from '../string/DynamicChipComponent';
 import UrlTemplateBuilder from './urlTemplateBuilder/UrlTemplateBuilder';
 
 interface Props {
@@ -19,8 +19,7 @@ interface Props {
     selectables: ISelectable[];
     disabled?: boolean;
     initialType: Type;
-    onTypeChange?: (type: Type) => void;
-    onChange?: (value: string | null) => void;
+    onChange: (value: string | null, type: Type) => void;
     onBlur?: Noop;
     name: string;
     value: string | null;
@@ -34,6 +33,15 @@ export enum Type {
     DYNAMIC = 'DYNAMIC',
     VALUE_CONVERTING = 'VALUE_CONVERTING',
 }
+
+const metadataTypes = [
+    MetadataValueType.STRING,
+    MetadataValueType.INTEGER,
+    MetadataValueType.EMAIL,
+    MetadataValueType.DATE,
+    MetadataValueType.PHONE,
+];
+const valueConvertingMetadataTypes = [...metadataTypes, MetadataValueType.VALUE_CONVERTING];
 
 const DynamicStringOrSearchSelectValueComponent: React.FunctionComponent<Props> = forwardRef<
     HTMLDivElement,
@@ -100,36 +108,15 @@ const DynamicStringOrSearchSelectValueComponent: React.FunctionComponent<Props> 
                     userHasChangedType.current = true;
                     setSelectValue(value);
                     if (value === '$dynamic') {
-                        if (props.onTypeChange) {
-                            props.onTypeChange(Type.DYNAMIC);
-                        }
-                        if (props.onChange) {
-                            setDynamicValue('');
-                            props.onChange('');
-                        }
+                        setDynamicValue('');
+                        props.onChange('', Type.DYNAMIC);
                     } else if (value === '$urlTemplate' && hasReferenceTemplate) {
-                        if (props.onTypeChange) {
-                            props.onTypeChange(Type.URL_TEMPLATE);
-                        }
-                        if (props.onChange) {
-                            setDynamicValue('');
-                            props.onChange('');
-                        }
+                        props.onChange('', Type.URL_TEMPLATE);
                     } else if (value === '$valueConverting') {
-                        if (props.onTypeChange) {
-                            props.onTypeChange(Type.VALUE_CONVERTING);
-                        }
-                        if (props.onChange) {
-                            setDynamicValue('');
-                            props.onChange('');
-                        }
+                        setDynamicValue('');
+                        props.onChange('', Type.VALUE_CONVERTING);
                     } else {
-                        if (props.onTypeChange && props.initialType !== Type.SELECT) {
-                            props.onTypeChange(Type.SELECT);
-                        }
-                        if (props.onChange) {
-                            props.onChange(value);
-                        }
+                        props.onChange(value, Type.SELECT);
                     }
                 }}
                 onBlur={props.onBlur}
@@ -140,29 +127,15 @@ const DynamicStringOrSearchSelectValueComponent: React.FunctionComponent<Props> 
                 <DynamicChipComponent
                     fieldState={props.fieldState}
                     accept={
-                        selectValue === '$dynamic'
-                            ? [
-                                  MetadataValueType.STRING,
-                                  MetadataValueType.INTEGER,
-                                  MetadataValueType.EMAIL,
-                                  MetadataValueType.DATE,
-                                  MetadataValueType.PHONE,
-                              ]
-                            : [
-                                  MetadataValueType.STRING,
-                                  MetadataValueType.INTEGER,
-                                  MetadataValueType.EMAIL,
-                                  MetadataValueType.DATE,
-                                  MetadataValueType.PHONE,
-                                  MetadataValueType.VALUE_CONVERTING,
-                              ]
+                        selectValue === '$dynamic' ? metadataTypes : valueConvertingMetadataTypes
                     }
                     disabled={props.disabled}
                     onChange={(value: string) => {
                         setDynamicValue(value);
-                        if (props.onChange) {
-                            props.onChange(value);
-                        }
+                        props.onChange(
+                            value,
+                            selectValue === '$dynamic' ? Type.DYNAMIC : Type.VALUE_CONVERTING
+                        );
                     }}
                     value={dynamicValue}
                     name={props.name}
@@ -175,7 +148,12 @@ const DynamicStringOrSearchSelectValueComponent: React.FunctionComponent<Props> 
                     name={props.name}
                     referenceTemplate={props.referenceTemplate}
                     selectedValue={props.value}
-                    onChange={props.onChange ?? undefined}
+                    identifierMetadataTypes={metadataTypes}
+                    onChange={(value) => {
+                        userHasChangedType.current = true;
+                        props.onChange(value, Type.URL_TEMPLATE);
+                    }}
+                    onBlur={props.onBlur}
                 />
             )}
             {hasReferenceTemplate &&

@@ -5,6 +5,8 @@ import { useDrop } from 'react-dnd';
 import { ControllerFieldState, Noop } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import DisplayNameWithHelpText from '../../../../../../shared/components/inputs/DisplayNameWithHelpText';
+import formStyles from '../../../../../../shared/components/inputs/formStyles.module.css';
 import { ValueType } from '../../../../types/Metadata/IntegrationMetadata';
 import { ITag } from '../../../../types/Metadata/Tag';
 import { Search } from '../../../../util/urlUtils';
@@ -14,15 +16,15 @@ import {
     mappingStringToValueArray,
     valueArrayToMappingString,
 } from '../../../../util/valueFieldUtils';
-import DisplayNameWithHelpText from '../../../../../../shared/components/inputs/DisplayNameWithHelpText';
-import formStyles from '../../../../../../shared/components/inputs/formStyles.module.css';
 
 export interface Props {
     displayName?: string;
+    ariaLabel?: string;
     description?: string;
     search?: Search;
     accept: ValueType[];
     disabled?: boolean;
+    singleLine?: boolean;
     onChange?: (value: string) => void;
     onBlur?: Noop;
     name: string;
@@ -342,6 +344,7 @@ const DynamicChipComponent: React.FunctionComponent<Props> = forwardRef<HTMLDivE
                             ref={setEditorRef}
                             className={[
                                 formStyles.chipInputBox,
+                                props.singleLine ? formStyles.chipInputSingleLine : '',
                                 dropClassName,
                                 hasError ? formStyles.chipInputError : '',
                                 isEmpty ? formStyles.chipInputEmpty : '',
@@ -351,7 +354,8 @@ const DynamicChipComponent: React.FunctionComponent<Props> = forwardRef<HTMLDivE
                             role="textbox"
                             contentEditable={!props.disabled}
                             suppressContentEditableWarning
-                            aria-multiline="true"
+                            aria-label={props.ariaLabel}
+                            aria-multiline={!props.singleLine}
                             aria-invalid={hasError}
                             aria-describedby={hasError ? errorId : undefined}
                             data-placeholder={t('label.placeholder')}
@@ -365,6 +369,10 @@ const DynamicChipComponent: React.FunctionComponent<Props> = forwardRef<HTMLDivE
                             }}
                             onKeyDown={(e) => {
                                 if (props.disabled) {
+                                    return;
+                                }
+                                if (props.singleLine && e.key === 'Enter') {
+                                    e.preventDefault();
                                     return;
                                 }
                                 const editor = editorRef.current;
@@ -470,7 +478,9 @@ const DynamicChipComponent: React.FunctionComponent<Props> = forwardRef<HTMLDivE
                                 }
                                 const range = selection.getRangeAt(0);
                                 range.deleteContents();
-                                const tokens = mappingStringToValueArray(text);
+                                const tokens = mappingStringToValueArray(
+                                    props.singleLine ? text.replace(/[\r\n]/g, '') : text
+                                );
                                 const fragment = document.createDocumentFragment();
                                 let lastNode: Node | null = null;
                                 tokens.forEach((token) => {

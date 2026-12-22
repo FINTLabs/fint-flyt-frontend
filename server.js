@@ -11,6 +11,7 @@ const __dirname = import.meta.dirname;
 const PORT = process.env.PORT || 8000;
 const BASE_PATH = process.env.VITE_BASE_PATH || process.env.BASE_PATH || '/';
 const DIST_DIR = path.join(__dirname, 'dist');
+const HTML_CACHE_CONTROL = 'no-cache';
 const healthPaths = ['/health', `${BASE_PATH}/health`];
 
 const log = log4js.getLogger();
@@ -84,6 +85,11 @@ app.use(
     express.static(DIST_DIR, {
         etag: true,
         maxAge: '1y',
+        setHeaders(res, filePath) {
+            if (path.extname(filePath) === '.html') {
+                res.setHeader('Cache-Control', HTML_CACHE_CONTROL);
+            }
+        },
     })
 );
 
@@ -108,6 +114,7 @@ app.get(spaRegex, (req, res) => {
     if (req.path.startsWith(`${BASE_PATH}/api`)) {
         return res.json([]);
     }
+    res.setHeader('Cache-Control', HTML_CACHE_CONTROL);
     res.sendFile(path.join(DIST_DIR, 'index.html'));
 });
 

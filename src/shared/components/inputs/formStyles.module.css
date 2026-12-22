@@ -137,6 +137,10 @@
     box-shadow: var(--novari-shadow-focus);
 }
 
+.chipInputSingleLine {
+    min-height: calc(1.5em + 2 * var(--ax-space-4));
+}
+
 .chipInputBox[contenteditable='false'] {
     cursor: not-allowed;
 }

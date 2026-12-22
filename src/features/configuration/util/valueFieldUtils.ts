@@ -1,4 +1,9 @@
 const REFERENCE_TAG_REGEX = /\$vc\{\d+\}|\$icf\{\d+\}\{[^}]*\}|\$if\{[^}]*\}/g;
+export const instanceMetadataReferencePattern = /\$if\{[^}]+\}|\$icf\{\d+\}\{[^}]+\}/g;
+
+export function hasInstanceMetadataReference(value: string): boolean {
+    return value.search(instanceMetadataReferencePattern) !== -1;
+}
 
 export function isReferenceTag(token: string): boolean {
     return (
