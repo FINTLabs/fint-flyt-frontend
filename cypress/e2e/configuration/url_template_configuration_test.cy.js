@@ -15,6 +15,7 @@ const saksmappetypeName =
 const saksansvarligField = `${newCaseFields}\\.saksansvarlig\\.mappingString`;
 const saksansvarligName =
     'mapping.objectMappingPerKey.newCase.valueMappingPerKey.saksansvarlig.mappingString';
+const saksansvarligIdentifier = `[id="${saksansvarligName}-identifier-value"]`;
 
 function navigateToNewConfiguration() {
     cy.intercept('POST', '**/integrasjoner', { fixture: 'postFixture.json' }).as('postIntegration');
@@ -95,8 +96,8 @@ describe('URL template in configuration', () => {
 
             cy.get(`[id="url-template-builder-${saksmappetypeName}"]`).should('be.visible');
             cy.get(`[id="${saksmappetypeName}-identifier-value"]`)
-                .should('be.enabled')
-                .should('have.value', '');
+                .should('have.attr', 'contenteditable', 'true')
+                .should('have.text', '');
             cy.get(`[data-testid="${saksmappetypeName}-url-preview"]`).should(
                 'contain.text',
                 '/arkiv/kodeverk/saksmappetype/systemid/'
@@ -214,6 +215,101 @@ describe('URL template in configuration', () => {
             });
         });
 
+        it('should save dropped metadata and reopen it in the reference builder', () => {
+            navigateToNewConfiguration();
+            cy.wait('@getArchiveTemplateWithReferences');
+            openNewCasePanel();
+
+            cy.get(saksansvarligField).click();
+            cy.get(`${saksansvarligField}-filtered-options`)
+                .contains('[role="option"]', 'Sett sammen referanse med ID')
+                .click();
+            cy.get(`[id="${saksansvarligName}-identifier-type"]`).click();
+            cy.get(`[id="${saksansvarligName}-identifier-type-filtered-options"]`)
+                .contains('[role="option"]', 'kildesystemid')
+                .click();
+            cy.get(saksansvarligIdentifier).type('ORG-');
+
+            cy.window().then((window) => {
+                const dragEvent = {
+                    dataTransfer: new window.DataTransfer(),
+                    eventConstructor: 'DragEvent',
+                };
+                const tag = '#metadata-content-panel [draggable="true"]';
+                cy.contains(tag, 'Bruksnummer - $if{bnr}').trigger('dragstart', dragEvent);
+                cy.get(saksansvarligIdentifier)
+                    .trigger('dragenter', dragEvent)
+                    .trigger('dragover', dragEvent)
+                    .trigger('drop', dragEvent);
+                cy.contains(tag, 'Bruksnummer - $if{bnr}').trigger('dragend', dragEvent);
+            });
+            cy.get(saksansvarligIdentifier).find('.chipTag').should('have.text', '$if{bnr}');
+            cy.get(`[data-testid="${saksansvarligName}-url-preview"]`).should(
+                'contain.text',
+                '/arkiv/noark/arkivressurs/kildesystemid/ORG-$if{bnr}'
+            );
+
+            cy.get('#form-submit-btn').click();
+            cy.wait('@postConfiguration').then(({ request }) => {
+                expect(
+                    request.body.mapping.objectMappingPerKey.newCase.valueMappingPerKey
+                        .saksansvarlig
+                ).to.deep.equal({
+                    mappingString:
+                        'http://fint-arkiv-adapter-simulator:9090/arkiv/noark/arkivressurs/kildesystemid/ORG-$if{bnr}',
+                    type: 'DYNAMIC_STRING',
+                });
+                cy.intercept(
+                    {
+                        method: 'GET',
+                        pathname: '**/konfigurasjoner/7',
+                        query: { ekskluderMapping: 'false' },
+                    },
+                    { ...request.body, id: 7, integrationId: 2 }
+                ).as('getSavedConfiguration');
+            });
+
+            cy.visit('/integration/list');
+            cy.contains('#integration-table tbody td', /^journalpost$/)
+                .closest('tr')
+                .contains('button[aria-expanded="false"]', /^Vis mer$/)
+                .click();
+            cy.get('#draft-config-table #panel-1-action-toggle > button').first().click();
+            cy.get('[data-testid="action-menu-content"]')
+                .find('[data-testid="edit-draft"]')
+                .click();
+            cy.wait('@getSavedConfiguration');
+            openNewCasePanel();
+
+            cy.get(`[id="search-field-${saksansvarligName}"]`).should(
+                'contain.text',
+                'Sett sammen referanse med ID'
+            );
+            cy.get(`[data-testid="${saksansvarligName}-url-preview"]`).should(
+                'have.text',
+                '/arkiv/noark/arkivressurs/kildesystemid/ORG-$if{bnr}'
+            );
+            cy.get(saksansvarligIdentifier).should('have.text', 'ORG-$if{bnr}');
+            cy.get(saksansvarligIdentifier).find('.chipTag').should('have.text', '$if{bnr}');
+
+            cy.intercept('PATCH', '**/konfigurasjoner/7', { completed: false }).as(
+                'patchConfiguration'
+            );
+            cy.get(saksansvarligIdentifier).type('{end}{backspace}');
+            cy.get(saksansvarligIdentifier).should('have.text', 'ORG-');
+            cy.get('#form-submit-btn').click();
+            cy.wait('@patchConfiguration').then(({ request }) => {
+                expect(
+                    request.body.mapping.objectMappingPerKey.newCase.valueMappingPerKey
+                        .saksansvarlig
+                ).to.deep.equal({
+                    mappingString:
+                        'http://fint-arkiv-adapter-simulator:9090/arkiv/noark/arkivressurs/kildesystemid/ORG-',
+                    type: 'STRING',
+                });
+            });
+        });
+
         it('should show error when identifier value is missing', () => {
             navigateToNewConfiguration();
             cy.wait('@getArchiveTemplateWithReferences');
@@ -230,7 +326,7 @@ describe('URL template in configuration', () => {
                 '/arkiv/noark/arkivressurs/systemid/'
             );
 
-            cy.get(`[id="${saksansvarligName}-identifier-value"]`).should('have.value', '');
+            cy.get(saksansvarligIdentifier).should('have.text', '');
             cy.get('#form-submit-btn').click();
             cy.get(`[id="url-template-builder-${saksansvarligName}"]`)
                 .find('[data-testid="error-message"]')

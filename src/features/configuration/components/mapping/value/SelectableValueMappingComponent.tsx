@@ -3,6 +3,9 @@ import * as React from 'react';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 
+import formStyles from '../../../../../shared/components/inputs/formStyles.module.css';
+import SearchField from '../../../../../shared/components/inputs/SearchField';
+import SelectField from '../../../../../shared/components/inputs/SelectField';
 import { ConfigurationContext } from '../../../context/ConfigurationContext';
 import { EditingContext } from '../../../context/EditingContext';
 import { useSelectables } from '../../../hooks/useSelectables';
@@ -14,12 +17,10 @@ import {
     resolveSelectableInputType,
 } from '../../../util/urlTemplateUtils';
 import { hasValidFormat } from '../../../util/validationUtil';
-import formStyles from '../../../../../shared/components/inputs/formStyles.module.css';
+import { hasInstanceMetadataReference } from '../../../util/valueFieldUtils';
 import DynamicStringOrSearchSelectValueComponent, {
     Type as DynamicStringOrSearchSelectType,
 } from './select/DynamicStringOrSearchSelectValueComponent';
-import SearchField from '../../../../../shared/components/inputs/SearchField';
-import SelectField from '../../../../../shared/components/inputs/SelectField';
 
 interface Props {
     order: number;
@@ -36,11 +37,17 @@ function toDynamicStringOrSearchSelectType(
     return DynamicStringOrSearchSelectType[resolved];
 }
 
-function toStoredConfigurationType(type: DynamicStringOrSearchSelectType): ConfigurationValueType {
+function toStoredConfigurationType(
+    type: DynamicStringOrSearchSelectType,
+    value?: string | null
+): ConfigurationValueType {
     switch (type) {
         case DynamicStringOrSearchSelectType.SELECT:
-        case DynamicStringOrSearchSelectType.URL_TEMPLATE:
             return ConfigurationValueType.STRING;
+        case DynamicStringOrSearchSelectType.URL_TEMPLATE:
+            return value && hasInstanceMetadataReference(value)
+                ? ConfigurationValueType.DYNAMIC_STRING
+                : ConfigurationValueType.STRING;
         case DynamicStringOrSearchSelectType.DYNAMIC:
             return ConfigurationValueType.DYNAMIC_STRING;
         case DynamicStringOrSearchSelectType.VALUE_CONVERTING:
@@ -111,7 +118,25 @@ const SelectableValueMappingComponent: React.FunctionComponent<Props> = (props) 
         <Controller
             name={mappingStringAbsoluteKey}
             rules={{
-                validate: (value) => hasValidFormat(value, validationType, watch('completed')),
+                validate: (value) => {
+                    if (!hasValidFormat(value, validationType, watch('completed'))) {
+                        return false;
+                    }
+                    if (
+                        validationType === ConfigurationValueType.URL_TEMPLATE &&
+                        hasInstanceMetadataReference(value)
+                    ) {
+                        return (
+                            resolveSelectableInputType(
+                                ConfigurationValueType.DYNAMIC_STRING,
+                                value,
+                                selectables,
+                                props.template.referenceTemplate
+                            ) === 'URL_TEMPLATE'
+                        );
+                    }
+                    return true;
+                },
             }}
             defaultValue={
                 props.template.type == SelectableValueType.DROPDOWN
@@ -168,18 +193,14 @@ const SelectableValueMappingComponent: React.FunctionComponent<Props> = (props) 
                                         props.template.referenceTemplate
                                     )
                                 )}
-                                onTypeChange={(type: DynamicStringOrSearchSelectType) => {
+                                onChange={(value, type) => {
                                     userPickedMode.current = true;
-                                    const nextValidation = toValidationType(type);
-                                    setValidationType((current) =>
-                                        current === nextValidation ? current : nextValidation
-                                    );
-                                    if (
-                                        getValues(typeAbsoluteKey) !==
-                                        toStoredConfigurationType(type)
-                                    ) {
-                                        setValue(typeAbsoluteKey, toStoredConfigurationType(type));
+                                    setValidationType(toValidationType(type));
+                                    const storedType = toStoredConfigurationType(type, value);
+                                    if (getValues(typeAbsoluteKey) !== storedType) {
+                                        setValue(typeAbsoluteKey, storedType);
                                     }
+                                    field.onChange(value);
                                 }}
                                 disabled={disabled}
                             />

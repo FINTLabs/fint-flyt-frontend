@@ -1,9 +1,12 @@
 import { ValueType } from '../../features/configuration/types/Configuration';
 import {
+    buildFullUrl,
+    buildUrlPreview,
     getInitialIdentifiers,
     matchesReferenceTemplate,
     resolveSelectableInputType,
 } from '../../features/configuration/util/urlTemplateUtils';
+import { isValidUrlTemplateValue } from '../../features/configuration/util/validationUtil';
 
 const referenceTemplate = {
     urlTemplate:
@@ -51,7 +54,9 @@ describe('getInitialIdentifiers', () => {
 
     it('falls back when path has too few segments for type and value', () => {
         // Legacy value: fixed resource name + id only — must not treat "arkivdel" as identifierType
-        expect(getInitialIdentifiers('/arkiv/noark/arkivdel/ARK-1', arkivdelReferenceTemplate)).toEqual({
+        expect(
+            getInitialIdentifiers('/arkiv/noark/arkivdel/ARK-1', arkivdelReferenceTemplate)
+        ).toEqual({
             identifierType: 'systemid',
             identifierValue: '',
         });
@@ -117,9 +122,9 @@ describe('getInitialIdentifiers', () => {
 
 describe('matchesReferenceTemplate', () => {
     it('returns false for legacy paths that omit identifierType', () => {
-        expect(matchesReferenceTemplate('/arkiv/noark/arkivdel/ARK-1', arkivdelReferenceTemplate)).toBe(
-            false
-        );
+        expect(
+            matchesReferenceTemplate('/arkiv/noark/arkivdel/ARK-1', arkivdelReferenceTemplate)
+        ).toBe(false);
     });
 
     it('returns true for a complete URL with an allowed identifier type', () => {
@@ -172,6 +177,48 @@ describe('resolveSelectableInputType', () => {
         ).toBe('SELECT');
     });
 
+    it.each(['ORG-$if{organisasjonsnummer}', 'ORG-$icf{0}{org/enhet}', '$if{org//enhet}'])(
+        'restores a dynamic reference with identifier %s',
+        (identifierValue) => {
+            const value = buildFullUrl(
+                referenceTemplate.urlTemplate,
+                'kildesystemid',
+                identifierValue
+            );
+            expect(isValidUrlTemplateValue(value)).toBe(true);
+            expect(
+                resolveSelectableInputType(
+                    ValueType.DYNAMIC_STRING,
+                    value,
+                    selectables,
+                    referenceTemplate
+                )
+            ).toBe('URL_TEMPLATE');
+            expect(getInitialIdentifiers(value, referenceTemplate)).toEqual({
+                identifierType: 'kildesystemid',
+                identifierValue,
+            });
+        }
+    );
+
+    it('keeps dynamic custom values outside the reference template in custom mode', () => {
+        const prefix = 'https://example.no/arkiv/noark/arkivressurs';
+        for (const value of [
+            prefix + '/systemid/FJELL',
+            prefix + '/ukjent/$if{bnr}',
+            prefix + '/systemid/$if{bnr}/another-segment',
+        ]) {
+            expect(
+                resolveSelectableInputType(
+                    ValueType.DYNAMIC_STRING,
+                    value,
+                    selectables,
+                    referenceTemplate
+                )
+            ).toBe('DYNAMIC');
+        }
+    });
+
     it('resolves STRING to URL_TEMPLATE when mappingString matches referenceTemplate', () => {
         expect(
             resolveSelectableInputType(
@@ -213,4 +260,13 @@ describe('resolveSelectableInputType', () => {
             resolveSelectableInputType(ValueType.STRING, null, selectables, referenceTemplate)
         ).toBe('SELECT');
     });
+});
+
+it('preserves dollar signs in the identifier when building and previewing a reference', () => {
+    const identifier = 'A$&-$if{bnr}';
+    const path = '/arkiv/noark/arkivressurs/systemid/' + identifier;
+    expect(buildFullUrl(referenceTemplate.urlTemplate, 'systemid', identifier)).toBe(
+        'http://fint-arkiv-adapter-simulator:9090' + path
+    );
+    expect(buildUrlPreview(referenceTemplate.urlTemplate, 'systemid', identifier)).toBe(path);
 });

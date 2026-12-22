@@ -1,6 +1,7 @@
 import { ValueType as ConfigurationValueType } from '../types/Configuration';
 import { IReferenceTemplate } from '../types/FormTemplate';
 import { ISelectable } from '../types/Selectable';
+import { hasInstanceMetadataReference, instanceMetadataReferencePattern } from './valueFieldUtils';
 
 export type ResolvedSelectableInputType =
     'SELECT' | 'URL_TEMPLATE' | 'DYNAMIC' | 'VALUE_CONVERTING';
@@ -12,7 +13,7 @@ export function buildFullUrl(
 ): string {
     return urlTemplate
         .replaceAll('{identifierType}', identifierType ?? '')
-        .replaceAll('{identifierValue}', identifierValue);
+        .replaceAll('{identifierValue}', () => identifierValue);
 }
 
 function removeHostFromUrl(url: string): string {
@@ -20,12 +21,14 @@ function removeHostFromUrl(url: string): string {
 }
 
 function templatePathToRegex(templatePath: string): string {
+    const metadata = instanceMetadataReferencePattern.source;
+    const identifierValue = `(?:${metadata}|(?!${metadata})[^/\\r\\n])+`;
     return templatePath
         .replaceAll('{identifierType}', '<<<TYPE>>>')
         .replaceAll('{identifierValue}', '<<<VALUE>>>')
         .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
         .replaceAll('<<<TYPE>>>', '([^/]+)')
-        .replaceAll('<<<VALUE>>>', '([^/]+)');
+        .replaceAll('<<<VALUE>>>', () => `(${identifierValue})`);
 }
 
 export function extractIdentifiersFromValue(
@@ -36,22 +39,11 @@ export function extractIdentifiersFromValue(
     const selectedPath = removeHostFromUrl(selectedValue);
     const pathPattern = templatePathToRegex(templatePath);
 
-    // Exact path match (hosts may differ; compared after strip)
-    const fullMatch = selectedPath.match(new RegExp(`^${pathPattern}$`));
-    if (fullMatch) {
-        return { identifierType: fullMatch[1], identifierValue: fullMatch[2] };
-    }
-
-    // Same template path as a suffix (extra leading segments allowed), but still
-    // require the fixed path before {identifierType} — not only the last two segments.
-    if (templatePath.includes('{identifierType}')) {
-        const suffixMatch = selectedPath.match(new RegExp(`${pathPattern}$`));
-        if (suffixMatch) {
-            return { identifierType: suffixMatch[1], identifierValue: suffixMatch[2] };
-        }
-    }
-
-    return null;
+    // Allow extra leading segments for selectables, but require the full template path.
+    const match = templatePath.includes('{identifierType}')
+        ? selectedPath.match(new RegExp(`${pathPattern}$`))
+        : selectedPath.match(new RegExp(`^${pathPattern}$`));
+    return match ? { identifierType: match[1], identifierValue: match[2] } : null;
 }
 
 function isAllowedIdentifierType(
@@ -89,16 +81,14 @@ export function matchesReferenceTemplate(
     const parsed = extractIdentifiersFromValue(mappingString, referenceTemplate.urlTemplate);
     return Boolean(
         parsed?.identifierType &&
-            parsed?.identifierValue &&
-            isAllowedIdentifierType(parsed.identifierType, referenceTemplate.identifierTypes)
+        parsed?.identifierValue &&
+        isAllowedIdentifierType(parsed.identifierType, referenceTemplate.identifierTypes)
     );
 }
 
 /**
- * API stores URL templates as STRING. On load, resolve which UI mode to use:
- * 1. mappingString found in selectables → SELECT
- * 2. else matches referenceTemplate → URL_TEMPLATE
- * 3. else → DYNAMIC
+ * Static references share the STRING type with selectables, and references with
+ * metadata share DYNAMIC_STRING with custom values.
  */
 export function resolveSelectableInputType(
     configurationType: ConfigurationValueType | undefined,
@@ -110,7 +100,8 @@ export function resolveSelectableInputType(
         return 'VALUE_CONVERTING';
     }
     if (configurationType === ConfigurationValueType.DYNAMIC_STRING) {
-        return 'DYNAMIC';
+        const { identifierValue } = getInitialIdentifiers(mappingString, referenceTemplate);
+        return hasInstanceMetadataReference(identifierValue) ? 'URL_TEMPLATE' : 'DYNAMIC';
     }
 
     if (
@@ -142,9 +133,5 @@ export function buildUrlPreview(
         return '';
     }
 
-    const path = removeHostFromUrl(urlTemplate);
-
-    return path
-        .replaceAll('{identifierType}', identifierType ?? '')
-        .replaceAll('{identifierValue}', identifierValue);
+    return buildFullUrl(removeHostFromUrl(urlTemplate), identifierType, identifierValue);
 }
