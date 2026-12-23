@@ -118,4 +118,7 @@ app.get(spaRegex, (req, res) => {
     res.sendFile(path.join(DIST_DIR, 'index.html'));
 });
 
-app.listen(PORT, () => log.info(`Application started on http://localhost:${PORT}${BASE_PATH}`));
+const server = app.listen(PORT, () => log.info(`Application started on http://localhost:${PORT}${BASE_PATH}`));
+
+// Node runs as PID 1 in the container and ignores SIGTERM without an explicit handler
+process.on('SIGTERM', () => server.close());
