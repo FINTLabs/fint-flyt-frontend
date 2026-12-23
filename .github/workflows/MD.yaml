@@ -148,11 +148,8 @@ jobs:
           admin: true
           use-kubelogin: true
 
-      - name: Deploy to ${{ env.CLUSTER_NAME }}
-        uses: azure/k8s-deploy@v7
-        with:
-          action: deploy
-          manifests: ${{ steps.workspace-manifest.outputs.manifest }}
-          images: ${{ steps.meta.outputs.tags }}
-          namespace: ${{ env.ORG }}
-          pull-images: false
+      - name: Deploy to AKS
+        env:
+          MANIFEST: ${{ steps.workspace-manifest.outputs.manifest }}
+          NAMESPACE: ${{ env.ORG }}
+        run: kubectl apply -f "$MANIFEST" --namespace "$NAMESPACE"
