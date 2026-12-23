@@ -138,12 +138,9 @@ jobs:
           admin: true
           use-kubelogin: true
 
-      - name: Deploy
+      - name: Deploy to AKS
         if: github.ref == 'refs/heads/main'
-        uses: azure/k8s-deploy@v7
-        with:
-          action: deploy
-          manifests: ${{ steps.workspace-manifest.outputs.manifest }}
-          images: ${{ steps.meta.outputs.tags }}
-          namespace: ${{ matrix.org }}
-          pull-images: false
+        env:
+          MANIFEST: ${{ steps.workspace-manifest.outputs.manifest }}
+          NAMESPACE: ${{ matrix.org }}
+        run: kubectl apply -f "$MANIFEST" --namespace "$NAMESPACE"
