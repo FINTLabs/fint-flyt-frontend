@@ -37,9 +37,15 @@ type IntegrationQuery = {
     size: number;
     filters: IntegrationFilters;
     sort?: IntegrationSort[];
+    reloadPreviousPages?: boolean;
 };
 
-const EMPTY_LIST = { content: [] as IIntegration[], nextPage: 0, totalPages: 0 };
+const EMPTY_LIST = {
+    content: [] as IIntegration[],
+    nextPage: 0,
+    totalPages: 0,
+    needsPageReconciliation: false,
+};
 
 function IntegrationTable({ id }: { id: string }) {
     const { getIntegrations } = useIntegrationConfigurationRepository();
@@ -96,34 +102,40 @@ function IntegrationTable({ id }: { id: string }) {
             onError(undefined);
 
             try {
-                const { data } = await getIntegrations(request.page, request.size, {
-                    sort: request.sort,
-                    filters: request.filters,
-                    signal,
-                });
+                const firstPage = request.reloadPreviousPages ? 0 : request.page;
+                const responses = await Promise.all(
+                    Array.from({ length: request.page - firstPage + 1 }, (_, index) =>
+                        getIntegrations(firstPage + index, request.size, {
+                            sort: request.sort,
+                            filters: request.filters,
+                            signal,
+                        })
+                    )
+                );
                 if (signal.aborted) return;
 
-                setIntegrations((previous) => {
-                    const previousIds = new Set(
-                        previous.content.map((integration) => integration.id)
-                    );
-                    const content =
+                const loadedIds = new Set(
+                    request.page === 0 ? [] : integrations.content.map(({ id }) => id)
+                );
+                const newIntegrations = responses.flatMap(({ data }) => data.content).filter(
+                    ({ id }) => {
+                        if (id === undefined) return true;
+                        if (loadedIds.has(id)) return false;
+                        loadedIds.add(id);
+                        return true;
+                    }
+                );
+                setIntegrations((previous) => ({
+                    ...previous,
+                    content:
                         request.page === 0
-                            ? data.content
-                            : [
-                                  ...previous.content,
-                                  ...data.content.filter(
-                                      (integration) => !previousIds.has(integration.id)
-                                  ),
-                              ];
-                    return {
-                        content,
-                        nextPage: request.page + 1,
-                        totalPages: data.totalPages ?? 0,
-                    };
-                });
+                            ? newIntegrations
+                            : [...previous.content, ...newIntegrations],
+                    nextPage: request.page + 1,
+                    totalPages: responses.at(-1)?.data.totalPages ?? 0,
+                }));
 
-                const ids = data.content.flatMap(({ id }) => (id === undefined ? [] : [id]));
+                const ids = newIntegrations.flatMap(({ id }) => (id === undefined ? [] : [id]));
                 if (ids.length) {
                     const stats = await getStatisticsForIntegrations(ids).catch((error) => {
                         console.error(error);
@@ -134,6 +146,12 @@ function IntegrationTable({ id }: { id: string }) {
                 }
             } catch (error) {
                 if (!signal.aborted) {
+                    if (request.reloadPreviousPages) {
+                        setIntegrations((previous) => ({
+                            ...previous,
+                            needsPageReconciliation: true,
+                        }));
+                    }
                     onError({ message: t('errorMessage') });
                     console.error(error);
                 }
@@ -149,15 +167,45 @@ function IntegrationTable({ id }: { id: string }) {
         return () => controller.abort();
     }, [query]);
 
-    const resetQuery = useCallback((changes: Partial<Omit<IntegrationQuery, 'page'>>) => {
-        setIntegrations(EMPTY_LIST);
-        setDetailedStats([]);
-        setFetchedContentIds([]);
-        setIsLoading(true);
-        setQuery((previous) => ({ ...previous, ...changes, page: 0 }));
-    }, []);
+    const resetQuery = useCallback(
+        (changes: Partial<Pick<IntegrationQuery, 'size' | 'filters' | 'sort'>>) => {
+            setIntegrations(EMPTY_LIST);
+            setDetailedStats([]);
+            setFetchedContentIds([]);
+            setIsLoading(true);
+            setQuery((previous) => ({
+                ...previous,
+                ...changes,
+                page: 0,
+                reloadPreviousPages: false,
+            }));
+        },
+        []
+    );
 
-    const { nextPage, totalPages } = integrations;
+    function applyIntegrationUpdate(
+        id: string,
+        change: Pick<IIntegration, 'state' | 'activeConfigurationId'>
+    ) {
+        setIntegrations((previous) => {
+            const updated = previous.content.find((integration) => integration.id === id);
+            if (!updated) return previous;
+
+            return {
+                ...previous,
+                // A status change can move the integration across server-side page boundaries.
+                needsPageReconciliation:
+                    previous.needsPageReconciliation || updated.state !== change.state,
+                content: previous.content.flatMap((integration) => {
+                    if (integration.id !== id) return [integration];
+                    if (query.filters.state && query.filters.state !== change.state) return [];
+                    return [{ ...integration, ...change }];
+                }),
+            };
+        });
+    }
+
+    const { nextPage, totalPages, needsPageReconciliation } = integrations;
     useEffect(() => {
         setPaginationMeta({
             loadMoreControls: {
@@ -171,12 +219,29 @@ function IntegrationTable({ id }: { id: string }) {
                     nextPage < totalPages
                         ? () => {
                               setIsLoading(true);
-                              setQuery((previous) => ({ ...previous, page: nextPage }));
+                              setIntegrations((previous) => ({
+                                  ...previous,
+                                  needsPageReconciliation: false,
+                              }));
+                              setQuery((previous) => ({
+                                  ...previous,
+                                  page: nextPage,
+                                  reloadPreviousPages: needsPageReconciliation,
+                              }));
                           }
                         : undefined,
             },
         });
-    }, [isLoading, nextPage, query.size, resetQuery, setPaginationMeta, t, totalPages]);
+    }, [
+        isLoading,
+        needsPageReconciliation,
+        nextPage,
+        query.size,
+        resetQuery,
+        setPaginationMeta,
+        t,
+        totalPages,
+    ]);
 
     const sourceApplicationOptions = sourceApplicationsToSelectable(
         sourceApplications.filter((application) =>
@@ -296,10 +361,10 @@ function IntegrationTable({ id }: { id: string }) {
                                 content={
                                     fetchedContentIds.find((id) => value.id === id) && (
                                         <IntegrationPanel
+                                            key={`${value.state}:${value.activeConfigurationId ?? ''}`}
                                             id={'panel-' + i}
-                                            onError={(error) => {
-                                                onError(error);
-                                            }}
+                                            onError={onError}
+                                            onIntegrationUpdated={applyIntegrationUpdate}
                                             integration={{ ...value, displayName }}
                                         />
                                     )

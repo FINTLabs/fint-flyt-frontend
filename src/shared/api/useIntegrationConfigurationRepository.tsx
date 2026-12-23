@@ -177,7 +177,7 @@ export default function useIntegrationConfigurationRepository() {
         return post<IIntegration>(API_URL, '/api/intern/integrasjoner', data);
     };
     const updateIntegration = (integrationId: string, data: IIntegrationPatch) => {
-        return patch<{ activeConfigurationId: string }>(
+        return patch<{ state: string; activeConfigurationId: string | number | null }>(
             API_URL,
             `/api/intern/integrasjoner/${integrationId}`,
             data

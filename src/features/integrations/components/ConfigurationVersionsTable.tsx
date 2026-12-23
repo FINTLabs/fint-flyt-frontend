@@ -20,6 +20,7 @@ import {
     DocPencilIcon,
     FilesIcon,
     MagnifyingGlassIcon,
+    MinusCircleIcon,
     TrashIcon,
 } from '../../../shared/components/icons';
 import { TableRowActionsMenu } from '../../../shared/components/table/TableRowActionsMenu';
@@ -34,7 +35,8 @@ type ConfigurationTableProps = {
     handleNewOrEditConfigClick: (id: number | string, version?: unknown) => Promise<void>;
     handleActivateAction: (configId: number | string) => void;
     onError: (error: IAlertMessage | undefined) => void;
-    activeVersion?: number | null | undefined;
+    activeConfigurationId?: string;
+    handleDeactivateAction?: () => void;
     deleteDraft?: (id: number | string) => Promise<boolean>;
 };
 
@@ -45,7 +47,8 @@ export const ConfigurationVersionsTable: React.FunctionComponent<ConfigurationTa
     handleNewOrEditConfigClick,
     handleActivateAction,
     onError,
-    activeVersion,
+    activeConfigurationId,
+    handleDeactivateAction,
     deleteDraft,
 }: ConfigurationTableProps) => {
     const { t, i18n } = useTranslation('translations', { keyPrefix: 'pages.integrations' });
@@ -122,6 +125,7 @@ export const ConfigurationVersionsTable: React.FunctionComponent<ConfigurationTa
                 </Table.Header>
                 <Table.Body>
                     {configs?.content.map((config, i) => {
+                        const isActive = config.id.toString() === activeConfigurationId;
                         return (
                             <Table.Row key={i}>
                                 {completed && (
@@ -129,7 +133,7 @@ export const ConfigurationVersionsTable: React.FunctionComponent<ConfigurationTa
                                         <HStack gap="space-8" align={'center'}>
                                             {config.version}
 
-                                            {config.version === activeVersion && (
+                                            {isActive && (
                                                 <Tooltip content={t('activeConfiguration')}>
                                                     <CheckmarkCircleFillIcon color={'green'} />
                                                 </Tooltip>
@@ -197,15 +201,22 @@ export const ConfigurationVersionsTable: React.FunctionComponent<ConfigurationTa
                                                     {t('table.basedOn')}
                                                 </ActionMenu.Item>
                                                 <ActionMenu.Divider />
-                                                <ActionMenu.Item
-                                                    disabled={activeVersion === config.version}
-                                                    onSelect={() => {
-                                                        handleActivateAction(config.id);
-                                                    }}
-                                                    icon={<CheckmarkCircleIcon />}
-                                                >
-                                                    {t('table.activate')}
-                                                </ActionMenu.Item>
+                                                {isActive ? (
+                                                    <ActionMenu.Item
+                                                        variant="danger"
+                                                        onSelect={handleDeactivateAction}
+                                                        icon={<MinusCircleIcon />}
+                                                    >
+                                                        {t('table.deactivate')}
+                                                    </ActionMenu.Item>
+                                                ) : (
+                                                    <ActionMenu.Item
+                                                        onSelect={() => handleActivateAction(config.id)}
+                                                        icon={<CheckmarkCircleIcon />}
+                                                    >
+                                                        {t('table.activate')}
+                                                    </ActionMenu.Item>
+                                                )}
                                             </ActionMenu.Group>
                                         ) : (
                                             <ActionMenu.Group
