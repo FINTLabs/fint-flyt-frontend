@@ -157,6 +157,12 @@ function IntegrationTable({ id }: { id: string }) {
         setQuery((previous) => ({ ...previous, ...changes, page: 0 }));
     }, []);
 
+    function refreshIntegrations() {
+        setDetailedStats([]);
+        setIsLoading(true);
+        setQuery((previous) => ({ ...previous, page: 0 }));
+    }
+
     const { nextPage, totalPages } = integrations;
     useEffect(() => {
         setPaginationMeta({
@@ -296,10 +302,10 @@ function IntegrationTable({ id }: { id: string }) {
                                 content={
                                     fetchedContentIds.find((id) => value.id === id) && (
                                         <IntegrationPanel
+                                            key={`${value.state}:${value.activeConfigurationId ?? ''}`}
                                             id={'panel-' + i}
-                                            onError={(error) => {
-                                                onError(error);
-                                            }}
+                                            onError={onError}
+                                            onIntegrationUpdated={refreshIntegrations}
                                             integration={{ ...value, displayName }}
                                         />
                                     )

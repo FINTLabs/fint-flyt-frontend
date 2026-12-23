@@ -147,6 +147,7 @@
             "activeConfigurationId": "Aktiv konfigurasjon: ",
             "activeConfiguration": "Aktiv konfigurasjon",
             "missingDataError": "Manglar tilstrekkeleg data for å kunna oppretta ny konfigurasjon",
+            "statusUpdateError": "Kunne ikkje oppdatere integrasjonen. Prøv på nytt.",
             "errorMessage": "Det oppstod ein feil under henting av data, prøv igjen seinare.",
             "numberPerPage": "Tal per side",
             "help": {
@@ -184,6 +185,7 @@
             },
             "dialog": {
                 "body": "Er du sikker på at du vil aktivera denne konfigurasjonen?",
+                "deactivateBody": "Vil du deaktivere integrasjonen? Den aktive konfigurasjonen blir liggjande under ferdigstilte versjonar.",
                 "yes": "Ja",
                 "cancel": "Avbryt"
             },
@@ -198,6 +200,7 @@
                 "deleteDraft": "Slett utkast",
                 "basedOn": "Lag ny basert på denne",
                 "activate": "Aktiver",
+                "deactivate": "Deaktiver",
                 "column": {
                     "id": "Id",
                     "configurationId": "Konfig. Id",

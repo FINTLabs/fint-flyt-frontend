@@ -147,6 +147,7 @@
             "activeConfigurationId": "Active configuration Id: ",
             "activeConfiguration": "Active configuration",
             "missingDataError": "There is insufficient data to create a new configuration",
+            "statusUpdateError": "Could not update the integration. Try again.",
             "errorMessage": "There was an error fetching data, try again later.",
             "numberPerPage": "Show per page",
             "help": {
@@ -184,6 +185,7 @@
             },
             "dialog": {
                 "body": "Are you sure you want to activate this configuration?",
+                "deactivateBody": "Deactivate this integration? The active configuration will remain in the completed versions list.",
                 "yes": "Yes",
                 "cancel": "Cancel"
             },
@@ -198,6 +200,7 @@
                 "deleteDraft": "Delete draft",
                 "basedOn": "Create new based on this",
                 "activate": "Activate",
+                "deactivate": "Deactivate",
                 "column": {
                     "id": "Id",
                     "configurationId": "Config. ID",

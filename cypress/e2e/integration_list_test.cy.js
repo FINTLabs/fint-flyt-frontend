@@ -317,6 +317,69 @@ describe('Testing integration list', () => {
         cy.get('[data-testid="active-filters"]').should('not.exist');
     });
 
+    it('deactivates only the active configuration and refreshes the integration', () => {
+        let integration = {
+            id: 2,
+            sourceApplicationId: 2,
+            sourceApplicationIntegrationId: 'journalpost',
+            destination: 'fylkesrad',
+            state: 'ACTIVE',
+            activeConfigurationId: 5,
+        };
+        const active = { id: 5, integrationId: 2, completed: true, version: 2 };
+        const previous = { ...active, id: 4, version: 1 };
+
+        cy.intercept({ method: 'GET', pathname: '**/integrasjoner' }, (req) => {
+            req.reply({ content: [integration], totalElements: 1, totalPages: 1 });
+        }).as('integrationPage');
+        cy.intercept('GET', '**/konfigurasjoner/5?*', active);
+        cy.intercept(
+            {
+                method: 'GET',
+                pathname: '**/konfigurasjoner',
+                query: { integrasjonId: '2', ferdigstilt: 'true' },
+            },
+            { content: [active, previous], totalElements: 2, totalPages: 1 }
+        );
+        cy.intercept('PATCH', '**/integrasjoner/2', (req) => {
+            integration = { ...integration, state: 'DEACTIVATED', activeConfigurationId: null };
+            req.reply(integration);
+        }).as('deactivateIntegration');
+
+        prep();
+        cy.wait('@integrationPage');
+        cy.contains('#integration-table tbody td', /^journalpost$/)
+            .closest('tr')
+            .contains('button', /^Vis mer$/)
+            .click();
+
+        const completedRows = '#completed-config-table tbody tr';
+        const menu = '[data-testid="action-menu-content"]';
+        const activeConfiguration = '[data-testid="active-configuration"]';
+        cy.get(activeConfiguration).contains(/Versjon\s+2/).should('be.visible');
+        cy.get(completedRows).last().find('button').click();
+        cy.get(menu).should('not.contain.text', 'Deaktiver');
+        cy.get(menu).contains(/^Aktiver$/).should('be.visible');
+        cy.get(activeConfiguration).click();
+
+        cy.get(completedRows).first().find('button').click();
+        cy.get(menu).contains(/^Deaktiver$/).click();
+        cy.contains('button', 'Ja, jeg er sikker').click();
+
+        cy.wait('@deactivateIntegration')
+            .its('request.body')
+            .should('deep.equal', { state: 'DEACTIVATED' });
+        cy.wait('@integrationPage');
+        cy.contains('#integration-table tbody td', /^journalpost$/)
+            .closest('tr')
+            .contains('td', /^Deaktivert$/)
+            .should('be.visible');
+        cy.get(activeConfiguration).should('contain.text', 'Ingen aktiv konfigurasjon');
+        cy.get(completedRows).should('have.length', 2).first().find('button').click();
+        cy.get(menu).should('not.contain.text', 'Deaktiver');
+        cy.get(menu).contains(/^Aktiver$/).should('be.visible');
+    });
+
     it('should open panel', () => {
         prep();
         cy.contains('#integration-table tbody td', /^journalpost$/)
