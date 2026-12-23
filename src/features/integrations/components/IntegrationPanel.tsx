@@ -33,7 +33,7 @@ type Props = {
     id: string;
     integration: IIntegration;
     onError: (error: IAlertMessage | undefined) => void;
-    onIntegrationUpdated: () => void;
+    onIntegrationUpdated: (id: string, change: Pick<IIntegration, 'state' | 'activeConfigurationId'>) => void;
 };
 
 const IntegrationPanel: React.FunctionComponent<Props> = (props: Props) => {
@@ -99,16 +99,20 @@ const IntegrationPanel: React.FunctionComponent<Props> = (props: Props) => {
     }
 
     async function updateIntegration() {
-        if (!props.integration.id || !pendingChange || isUpdating) return;
+        const { id } = props.integration;
+        if (!id || !pendingChange || isUpdating) return;
 
         setIsUpdating(true);
         props.onError(undefined);
         try {
-            await IntegrationConfigurationRepository.updateIntegration(
-                props.integration.id,
+            const { data } = await IntegrationConfigurationRepository.updateIntegration(
+                id,
                 pendingChange
             );
-            props.onIntegrationUpdated();
+            props.onIntegrationUpdated(id, {
+                state: data.state,
+                activeConfigurationId: data.activeConfigurationId?.toString(),
+            });
         } catch (error) {
             props.onError({ message: t('statusUpdateError') });
             console.error(error);
